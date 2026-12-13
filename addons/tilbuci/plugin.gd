@@ -1,0 +1,186 @@
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this
+# file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+@tool
+extends EditorPlugin
+## TilBuci Player editor plug-in.
+##
+## Imports a movie ZIP, validates it against the compatibility profile
+## (ProjectSettings "tilbuci/profile", default godot-core) and refuses movies
+## blocked by the profile. Movies with warnings ask for confirmation.
+
+const MENU_IMPORT := "TilBuci: import movie (.zip)..."
+const MENU_LIST := "TilBuci: list imported movies"
+const MENU_VALIDATE := "TilBuci: validate imported movies"
+const Importer := preload("res://addons/tilbuci/import/movie_importer.gd")
+const ImportFlow := preload("res://addons/tilbuci/import/import_flow.gd")
+
+var _dialog: EditorFileDialog
+var _report: AcceptDialog
+var _confirm: ConfirmationDialog
+var _pending: Dictionary = {}
+
+
+func _enter_tree() -> void:
+	add_tool_menu_item(MENU_IMPORT, _on_import_requested)
+	add_tool_menu_item(MENU_LIST, _on_list_requested)
+	add_tool_menu_item(MENU_VALIDATE, _on_validate_requested)
+	_ensure_dialogs()
+	TilBuciLog.info("plugin", "TilBuci addon enabled.", {"version": _plugin_version()})
+
+
+func _exit_tree() -> void:
+	remove_tool_menu_item(MENU_IMPORT)
+	remove_tool_menu_item(MENU_LIST)
+	remove_tool_menu_item(MENU_VALIDATE)
+	for node in [_dialog, _report, _confirm]:
+		if node != null and is_instance_valid(node):
+			node.queue_free()
+	_dialog = null
+	_report = null
+	_confirm = null
+
+
+func _plugin_version() -> String:
+	var config := ConfigFile.new()
+	if config.load("res://addons/tilbuci/plugin.cfg") == OK:
+		return String(config.get_value("plugin", "version", "0"))
+	return "0"
+
+
+## --- dialogs ----------------------------------------------------------------
+
+func _ensure_dialogs() -> void:
+	if _dialog == null or not is_instance_valid(_dialog):
+		_dialog = EditorFileDialog.new()
+		_dialog.access = EditorFileDialog.ACCESS_FILESYSTEM
+		_dialog.file_mode = EditorFileDialog.FILE_MODE_OPEN_FILE
+		_dialog.title = "Import TilBuci movie"
+		_dialog.add_filter("*.zip", "TilBuci movie (ZIP)")
+		_dialog.file_selected.connect(_on_zip_selected)
+		add_child(_dialog)
+	if _report == null or not is_instance_valid(_report):
+		_report = AcceptDialog.new()
+		_report.title = "TilBuci"
+		_report.dialog_autowrap = true
+		_report.min_size = Vector2i(680, 380)
+		add_child(_report)
+	if _confirm == null or not is_instance_valid(_confirm):
+		_confirm = ConfirmationDialog.new()
+		_confirm.title = "TilBuci: movie with warnings"
+		_confirm.dialog_autowrap = true
+		_confirm.min_size = Vector2i(680, 380)
+		_confirm.confirmed.connect(_on_warning_accepted)
+		_confirm.canceled.connect(_on_warning_rejected)
+		add_child(_confirm)
+
+
+## --- menu handlers ----------------------------------------------------------
+
+func _on_import_requested() -> void:
+	_ensure_dialogs()
+	_dialog.popup_centered_ratio(0.6)
+
+
+func _on_zip_selected(path: String) -> void:
+	var result := ImportFlow.run(path, ImportFlow.resolve_profile(), false, false)
+	if bool(result.get("ok", false)):
+		_show_report(result, "Movie imported")
+		return
+	var status := String(result.get("status", ""))
+	if status == ImportFlow.STATUS_WARNINGS:
+		_pending = result
+		_confirm.dialog_text = (
+				"The movie '%s' runs with warnings on profile %s:\n\n%s\n\n"
+				+ "Import anyway?"
+		) % [
+			String(result.get("movie_id", "?")),
+			String(result.get("profile", "?")),
+			_lines_text(result),
+		]
+		_confirm.popup_centered_ratio(0.6)
+		return
+	if not String(result.get("movie_dir", "")).is_empty():
+		ImportFlow.remove(result)
+	_show_report(result, "Import refused by the profile")
+
+
+func _on_list_requested() -> void:
+	var movies := Importer.list_imported()
+	var lines := PackedStringArray()
+	if movies.is_empty():
+		lines.append("No imported movies.")
+	for movie in movies:
+		lines.append("%s -> %s" % [movie.get("movie_id", "?"), movie.get("movie_dir", "?")])
+	for line in lines:
+		print("TilBuci: ", line)
+	_ensure_dialogs()
+	_report.title = "TilBuci: imported movies"
+	_report.dialog_text = "\n".join(lines)
+	_report.popup_centered_ratio(0.5)
+
+
+func _on_validate_requested() -> void:
+	var movies := Importer.list_imported()
+	var lines := PackedStringArray()
+	if movies.is_empty():
+		lines.append("No imported movies.")
+	var profile := ImportFlow.resolve_profile()
+	for movie in movies:
+		var result := ImportFlow.validate_imported(String(movie.get("movie_dir", "")), profile)
+		lines.append("=== %s (%s) ===" % [movie.get("movie_id", "?"), result.get("profile", "?")])
+		for line in result.get("lines", PackedStringArray()):
+			lines.append("  " + String(line))
+	for line in lines:
+		print("TilBuci: ", line)
+	_ensure_dialogs()
+	_report.title = "TilBuci: profile validation"
+	_report.dialog_text = "\n".join(lines)
+	_report.popup_centered_ratio(0.7)
+
+
+## --- warnings confirmation --------------------------------------------------
+
+func _on_warning_accepted() -> void:
+	if _pending.is_empty():
+		return
+	var result := _pending
+	_pending = {}
+	_show_report(result, "Imported with warnings")
+
+
+func _on_warning_rejected() -> void:
+	if _pending.is_empty():
+		return
+	ImportFlow.remove(_pending)
+	_pending = {}
+	print("TilBuci: import cancelled; the movie was removed from the repository.")
+
+
+## --- helpers ----------------------------------------------------------------
+
+func _show_report(result: Dictionary, title: String) -> void:
+	_ensure_dialogs()
+	var text := "status=%s profile=%s" % [
+		String(result.get("status", "?")),
+		String(result.get("profile", "?")),
+	]
+	if not String(result.get("movie_id", "")).is_empty():
+		text += "\nmovie=%s" % result.get("movie_id")
+	var error := String(result.get("error", ""))
+	if not error.is_empty():
+		text += "\nreason=%s" % error
+	if bool(result.get("removed", false)):
+		text += "\n(the movie was removed from the repository)"
+	text += "\n\n" + _lines_text(result)
+	_report.title = title
+	_report.dialog_text = text
+	_report.popup_centered_ratio(0.6)
+
+
+func _lines_text(result: Dictionary) -> String:
+	var lines: PackedStringArray = result.get("lines", PackedStringArray())
+	if lines.is_empty():
+		return "(no occurrences)"
+	return "\n".join(lines)

@@ -1,0 +1,6635 @@
+{
+  "generated_at": "2026-12-09T13:02:30+00:00",
+  "generator": "addons/tilbuci/tools/gen_action_catalog.py",
+  "sources": {
+    "haxe_dir": "C:/TilBuci/tbgodot/tilbuci/app/Source/com/tilbuci/script",
+    "assist_files": 11,
+    "action_info": 385,
+    "assist_actions": 199,
+    "engine_cases": 374
+  },
+  "counts": {
+    "total": 395,
+    "engine_only": 193,
+    "assist_only": 18
+  },
+  "groups": {
+    "accessibility": 7,
+    "analytics": 1,
+    "animation": 1,
+    "array": 26,
+    "battle": 4,
+    "bool": 4,
+    "call": 3,
+    "contraption": 31,
+    "css": 2,
+    "data": 13,
+    "debuginfo": 2,
+    "dialogue": 7,
+    "elearning": 5,
+    "float": 13,
+    "if": 26,
+    "input": 30,
+    "instance": 68,
+    "int": 16,
+    "inventory": 16,
+    "mouse": 2,
+    "movie": 1,
+    "overlay": 1,
+    "replace": 7,
+    "runtime": 8,
+    "scene": 24,
+    "share": 5,
+    "showtime": 13,
+    "snippets": 2,
+    "special": 2,
+    "string": 14,
+    "system": 27,
+    "target": 6,
+    "timer": 3,
+    "trace": 5
+  },
+  "actions": {
+    "accessibility.changeshader": {
+      "group": "accessibility",
+      "params": [],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "accessibility.focusoff": {
+      "group": "accessibility",
+      "params": [],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": false,
+      "sources": []
+    },
+    "accessibility.focuson": {
+      "group": "accessibility",
+      "params": [],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "accessibility.focusooff": {
+      "group": "accessibility",
+      "params": [],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": false,
+      "in_engine": true,
+      "sources": []
+    },
+    "accessibility.focusswitch": {
+      "group": "accessibility",
+      "params": [],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "accessibility.setdescription": {
+      "group": "accessibility",
+      "params": [
+        "s"
+      ],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "accessibility.setshader": {
+      "group": "accessibility",
+      "params": [
+        "s"
+      ],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "analytics.event": {
+      "group": "analytics",
+      "params": [
+        "s",
+        "s"
+      ],
+      "events": [],
+      "flags": {
+        "s": false,
+        "c": false,
+        "t": false,
+        "i": false,
+        "d": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": false,
+      "sources": [
+        "AssistPlugin.hx"
+      ]
+    },
+    "animation.method": {
+      "group": "animation",
+      "params": [],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": false,
+      "in_engine": true,
+      "sources": []
+    },
+    "array.clear": {
+      "group": "array",
+      "params": [
+        "s"
+      ],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "array.create": {
+      "group": "array",
+      "params": [
+        "s"
+      ],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "array.current": {
+      "group": "array",
+      "params": [
+        "s",
+        "s"
+      ],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "array.currentbool": {
+      "group": "array",
+      "params": [
+        "s",
+        "s"
+      ],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "array.currentfloat": {
+      "group": "array",
+      "params": [
+        "s",
+        "s"
+      ],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "array.currentint": {
+      "group": "array",
+      "params": [
+        "s",
+        "s"
+      ],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "array.fromstring": {
+      "group": "array",
+      "params": [
+        "s",
+        "s"
+      ],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "array.get": {
+      "group": "array",
+      "params": [
+        "s",
+        "i",
+        "s"
+      ],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "array.getbool": {
+      "group": "array",
+      "params": [
+        "s",
+        "i",
+        "s"
+      ],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "array.getfloat": {
+      "group": "array",
+      "params": [
+        "s",
+        "i",
+        "s"
+      ],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "array.getindex": {
+      "group": "array",
+      "params": [
+        "s",
+        "s"
+      ],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "array.getint": {
+      "group": "array",
+      "params": [
+        "s",
+        "i",
+        "s"
+      ],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "array.loadfile": {
+      "group": "array",
+      "params": [
+        "s"
+      ],
+      "events": [
+        "success",
+        "error"
+      ],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "array.next": {
+      "group": "array",
+      "params": [
+        "s",
+        "s"
+      ],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "array.nextbool": {
+      "group": "array",
+      "params": [
+        "s",
+        "s"
+      ],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "array.nextfloat": {
+      "group": "array",
+      "params": [
+        "s",
+        "s"
+      ],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "array.nextint": {
+      "group": "array",
+      "params": [
+        "s",
+        "s"
+      ],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "array.previous": {
+      "group": "array",
+      "params": [
+        "s",
+        "s"
+      ],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "array.previousbool": {
+      "group": "array",
+      "params": [
+        "s",
+        "s"
+      ],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "array.previousfloat": {
+      "group": "array",
+      "params": [
+        "s",
+        "s"
+      ],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "array.previousint": {
+      "group": "array",
+      "params": [
+        "s",
+        "s"
+      ],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "array.push": {
+      "group": "array",
+      "params": [
+        "s",
+        "s"
+      ],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "array.remove": {
+      "group": "array",
+      "params": [
+        "s"
+      ],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "array.set": {
+      "group": "array",
+      "params": [
+        "s",
+        "i",
+        "s"
+      ],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "array.setindex": {
+      "group": "array",
+      "params": [
+        "s",
+        "i"
+      ],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "array.tostring": {
+      "group": "array",
+      "params": [
+        "s",
+        "s"
+      ],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "battle.close": {
+      "group": "battle",
+      "params": [],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "battle.setattribute": {
+      "group": "battle",
+      "params": [
+        "i",
+        "i",
+        "i",
+        "i"
+      ],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": false,
+      "sources": []
+    },
+    "battle.setopponent": {
+      "group": "battle",
+      "params": [
+        "i",
+        "i",
+        "i",
+        "i"
+      ],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": false,
+      "sources": []
+    },
+    "battle.show": {
+      "group": "battle",
+      "params": [
+        "s",
+        "s"
+      ],
+      "events": [
+        "win",
+        "loose"
+      ],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "bool.clear": {
+      "group": "bool",
+      "params": [
+        "s"
+      ],
+      "events": [],
+      "flags": {
+        "s": false,
+        "c": false,
+        "t": false,
+        "i": false,
+        "d": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistVariables.hx"
+      ]
+    },
+    "bool.clearall": {
+      "group": "bool",
+      "params": [],
+      "events": [],
+      "flags": {
+        "s": false,
+        "c": false,
+        "t": false,
+        "i": false,
+        "d": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistVariables.hx"
+      ]
+    },
+    "bool.set": {
+      "group": "bool",
+      "params": [
+        "s",
+        "b"
+      ],
+      "events": [],
+      "flags": {
+        "s": false,
+        "c": false,
+        "t": false,
+        "i": false,
+        "d": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistVariables.hx"
+      ]
+    },
+    "bool.setinverse": {
+      "group": "bool",
+      "params": [
+        "s"
+      ],
+      "events": [],
+      "flags": {
+        "s": false,
+        "c": false,
+        "t": false,
+        "i": false,
+        "d": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistVariables.hx"
+      ]
+    },
+    "call.process": {
+      "group": "call",
+      "params": [
+        "s",
+        "s"
+      ],
+      "events": [
+        "success",
+        "error"
+      ],
+      "flags": {
+        "s": false,
+        "c": false,
+        "t": false,
+        "i": false,
+        "d": true
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": false,
+      "sources": [
+        "AssistPlugin.hx"
+      ]
+    },
+    "call.sdprocess": {
+      "group": "call",
+      "params": [
+        "s",
+        "s"
+      ],
+      "events": [
+        "success",
+        "error"
+      ],
+      "flags": {
+        "s": false,
+        "c": false,
+        "t": false,
+        "i": false,
+        "d": true
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": false,
+      "sources": [
+        "AssistPlugin.hx"
+      ]
+    },
+    "call.url": {
+      "group": "call",
+      "params": [
+        "s"
+      ],
+      "events": [
+        "success",
+        "error"
+      ],
+      "flags": {
+        "s": false,
+        "c": false,
+        "t": false,
+        "i": false,
+        "d": true
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": false,
+      "sources": [
+        "AssistPlugin.hx"
+      ]
+    },
+    "contraption.background": {
+      "group": "contraption",
+      "params": [
+        "s"
+      ],
+      "events": [],
+      "flags": {
+        "c": false,
+        "t": false,
+        "i": false,
+        "d": false,
+        "s": true
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistContraptions.hx"
+      ]
+    },
+    "contraption.backgroundhide": {
+      "group": "contraption",
+      "params": [],
+      "events": [],
+      "flags": {
+        "c": false,
+        "t": false,
+        "i": false,
+        "d": false,
+        "s": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistContraptions.hx"
+      ]
+    },
+    "contraption.cover": {
+      "group": "contraption",
+      "params": [
+        "s"
+      ],
+      "events": [],
+      "flags": {
+        "c": false,
+        "t": false,
+        "i": false,
+        "d": false,
+        "s": true
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistContraptions.hx"
+      ]
+    },
+    "contraption.coverhide": {
+      "group": "contraption",
+      "params": [],
+      "events": [],
+      "flags": {
+        "c": false,
+        "t": false,
+        "i": false,
+        "d": false,
+        "s": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistContraptions.hx"
+      ]
+    },
+    "contraption.form": {
+      "group": "contraption",
+      "params": [
+        "s",
+        "i",
+        "i"
+      ],
+      "events": [
+        "ok",
+        "cancel"
+      ],
+      "flags": {
+        "c": false,
+        "t": false,
+        "i": true,
+        "d": false,
+        "s": true
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistContraptions.hx"
+      ]
+    },
+    "contraption.formhide": {
+      "group": "contraption",
+      "params": [],
+      "events": [],
+      "flags": {
+        "c": false,
+        "t": false,
+        "i": false,
+        "d": false,
+        "s": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistContraptions.hx"
+      ]
+    },
+    "contraption.formsetstepper": {
+      "group": "contraption",
+      "params": [
+        "s",
+        "i",
+        "i",
+        "i"
+      ],
+      "events": [],
+      "flags": {
+        "c": false,
+        "t": false,
+        "i": false,
+        "d": false,
+        "s": true
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistContraptions.hx"
+      ]
+    },
+    "contraption.formvalue": {
+      "group": "contraption",
+      "params": [
+        "s",
+        "s"
+      ],
+      "events": [],
+      "flags": {
+        "c": false,
+        "t": false,
+        "i": false,
+        "d": false,
+        "s": true
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistContraptions.hx"
+      ]
+    },
+    "contraption.hideloading": {
+      "group": "contraption",
+      "params": [],
+      "events": [],
+      "flags": {
+        "c": false,
+        "t": false,
+        "i": false,
+        "d": false,
+        "s": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistContraptions.hx"
+      ]
+    },
+    "contraption.interface": {
+      "group": "contraption",
+      "params": [
+        "s",
+        "i",
+        "i"
+      ],
+      "events": [],
+      "flags": {
+        "c": false,
+        "t": false,
+        "i": false,
+        "d": false,
+        "s": true
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistContraptions.hx"
+      ]
+    },
+    "contraption.interfaceanimframe": {
+      "group": "contraption",
+      "params": [
+        "s",
+        "i"
+      ],
+      "events": [],
+      "flags": {
+        "c": false,
+        "t": false,
+        "i": false,
+        "d": false,
+        "s": true
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistContraptions.hx"
+      ]
+    },
+    "contraption.interfaceanimpause": {
+      "group": "contraption",
+      "params": [
+        "s"
+      ],
+      "events": [],
+      "flags": {
+        "c": false,
+        "t": false,
+        "i": false,
+        "d": false,
+        "s": true
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistContraptions.hx"
+      ]
+    },
+    "contraption.interfaceanimplay": {
+      "group": "contraption",
+      "params": [
+        "s"
+      ],
+      "events": [],
+      "flags": {
+        "c": false,
+        "t": false,
+        "i": false,
+        "d": false,
+        "s": true
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistContraptions.hx"
+      ]
+    },
+    "contraption.interfacehide": {
+      "group": "contraption",
+      "params": [
+        "s"
+      ],
+      "events": [],
+      "flags": {
+        "c": false,
+        "t": false,
+        "i": false,
+        "d": false,
+        "s": true
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistContraptions.hx"
+      ]
+    },
+    "contraption.interfacehideall": {
+      "group": "contraption",
+      "params": [],
+      "events": [],
+      "flags": {
+        "c": false,
+        "t": false,
+        "i": false,
+        "d": false,
+        "s": true
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistContraptions.hx"
+      ]
+    },
+    "contraption.interfacepbinstance": {
+      "group": "contraption",
+      "params": [
+        "s",
+        "s"
+      ],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "contraption.interfacepbscene": {
+      "group": "contraption",
+      "params": [
+        "s"
+      ],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "contraption.interfacetext": {
+      "group": "contraption",
+      "params": [
+        "s",
+        "s"
+      ],
+      "events": [],
+      "flags": {
+        "c": false,
+        "t": false,
+        "i": false,
+        "d": false,
+        "s": true
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistContraptions.hx"
+      ]
+    },
+    "contraption.menu": {
+      "group": "contraption",
+      "params": [
+        "s",
+        "s",
+        "s",
+        "s",
+        "i",
+        "i"
+      ],
+      "events": [
+        "select"
+      ],
+      "flags": {
+        "c": false,
+        "t": false,
+        "i": false,
+        "d": false,
+        "s": true
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistContraptions.hx"
+      ]
+    },
+    "contraption.menuhide": {
+      "group": "contraption",
+      "params": [],
+      "events": [],
+      "flags": {
+        "c": false,
+        "t": false,
+        "i": false,
+        "d": false,
+        "s": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistContraptions.hx"
+      ]
+    },
+    "contraption.message": {
+      "group": "contraption",
+      "params": [
+        "s",
+        "s",
+        "s",
+        "s"
+      ],
+      "events": [
+        "select"
+      ],
+      "flags": {
+        "c": false,
+        "t": false,
+        "i": false,
+        "d": false,
+        "s": true
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistContraptions.hx"
+      ]
+    },
+    "contraption.messagehide": {
+      "group": "contraption",
+      "params": [],
+      "events": [],
+      "flags": {
+        "c": false,
+        "t": false,
+        "i": false,
+        "d": false,
+        "s": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistContraptions.hx"
+      ]
+    },
+    "contraption.musicpause": {
+      "group": "contraption",
+      "params": [],
+      "events": [],
+      "flags": {
+        "c": false,
+        "t": false,
+        "i": false,
+        "d": false,
+        "s": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistContraptions.hx"
+      ]
+    },
+    "contraption.musicplay": {
+      "group": "contraption",
+      "params": [
+        "s"
+      ],
+      "events": [],
+      "flags": {
+        "c": false,
+        "t": false,
+        "i": false,
+        "d": false,
+        "s": true
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistContraptions.hx"
+      ]
+    },
+    "contraption.musicstop": {
+      "group": "contraption",
+      "params": [],
+      "events": [],
+      "flags": {
+        "c": false,
+        "t": false,
+        "i": false,
+        "d": false,
+        "s": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistContraptions.hx"
+      ]
+    },
+    "contraption.musicvolume": {
+      "group": "contraption",
+      "params": [
+        "i"
+      ],
+      "events": [],
+      "flags": {
+        "c": false,
+        "t": false,
+        "i": false,
+        "d": false,
+        "s": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistContraptions.hx"
+      ]
+    },
+    "contraption.showloading": {
+      "group": "contraption",
+      "params": [],
+      "events": [],
+      "flags": {
+        "c": false,
+        "t": false,
+        "i": false,
+        "d": false,
+        "s": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistContraptions.hx"
+      ]
+    },
+    "contraption.soundpause": {
+      "group": "contraption",
+      "params": [
+        "e"
+      ],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "contraption.soundplay": {
+      "group": "contraption",
+      "params": [
+        "s"
+      ],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "contraption.soundstop": {
+      "group": "contraption",
+      "params": [
+        "e"
+      ],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "contraption.soundvolume": {
+      "group": "contraption",
+      "params": [
+        "i",
+        "e"
+      ],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "css.clear": {
+      "group": "css",
+      "params": [],
+      "events": [],
+      "flags": {
+        "s": false,
+        "c": false,
+        "t": false,
+        "i": false,
+        "d": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistPlus.hx"
+      ]
+    },
+    "css.set": {
+      "group": "css",
+      "params": [
+        "s"
+      ],
+      "events": [],
+      "flags": {
+        "s": false,
+        "c": false,
+        "t": false,
+        "i": false,
+        "d": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistPlus.hx"
+      ]
+    },
+    "data.event": {
+      "group": "data",
+      "params": [
+        "s"
+      ],
+      "events": [],
+      "flags": {
+        "s": false,
+        "c": false,
+        "t": false,
+        "i": false,
+        "d": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistDataInput.hx"
+      ]
+    },
+    "data.eventclear": {
+      "group": "data",
+      "params": [],
+      "events": [],
+      "flags": {
+        "s": false,
+        "c": false,
+        "t": false,
+        "i": false,
+        "d": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistDataInput.hx"
+      ]
+    },
+    "data.liststates": {
+      "group": "data",
+      "params": [],
+      "events": [
+        "success",
+        "error"
+      ],
+      "flags": {
+        "s": false,
+        "c": false,
+        "t": false,
+        "i": false,
+        "d": true
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistDataInput.hx"
+      ]
+    },
+    "data.load": {
+      "group": "data",
+      "params": [
+        "s"
+      ],
+      "events": [
+        "success",
+        "error"
+      ],
+      "flags": {
+        "s": false,
+        "c": false,
+        "t": false,
+        "i": false,
+        "d": true
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistDataInput.hx"
+      ]
+    },
+    "data.loadlocal": {
+      "group": "data",
+      "params": [
+        "s"
+      ],
+      "events": [
+        "success",
+        "error"
+      ],
+      "flags": {
+        "s": false,
+        "c": false,
+        "t": false,
+        "i": false,
+        "d": true
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistDataInput.hx"
+      ]
+    },
+    "data.loadquickstate": {
+      "group": "data",
+      "params": [
+        "s"
+      ],
+      "events": [
+        "success",
+        "error"
+      ],
+      "flags": {
+        "s": false,
+        "c": false,
+        "t": false,
+        "i": false,
+        "d": true
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistDataInput.hx"
+      ]
+    },
+    "data.loadstate": {
+      "group": "data",
+      "params": [],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": false,
+      "in_engine": true,
+      "sources": []
+    },
+    "data.loadstatelocal": {
+      "group": "data",
+      "params": [],
+      "events": [
+        "success",
+        "error"
+      ],
+      "flags": {
+        "s": false,
+        "c": false,
+        "t": false,
+        "i": false,
+        "d": true
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistDataInput.hx"
+      ]
+    },
+    "data.save": {
+      "group": "data",
+      "params": [
+        "s",
+        "s"
+      ],
+      "events": [
+        "success",
+        "error"
+      ],
+      "flags": {
+        "s": false,
+        "c": false,
+        "t": false,
+        "i": false,
+        "d": true
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistDataInput.hx"
+      ]
+    },
+    "data.savelocal": {
+      "group": "data",
+      "params": [
+        "s",
+        "s"
+      ],
+      "events": [
+        "success",
+        "error"
+      ],
+      "flags": {
+        "s": false,
+        "c": false,
+        "t": false,
+        "i": false,
+        "d": true
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistDataInput.hx"
+      ]
+    },
+    "data.savequickstate": {
+      "group": "data",
+      "params": [
+        "s"
+      ],
+      "events": [
+        "success",
+        "error"
+      ],
+      "flags": {
+        "s": false,
+        "c": false,
+        "t": false,
+        "i": false,
+        "d": true
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistDataInput.hx"
+      ]
+    },
+    "data.savestate": {
+      "group": "data",
+      "params": [
+        "s"
+      ],
+      "events": [
+        "success",
+        "error"
+      ],
+      "flags": {
+        "s": false,
+        "c": false,
+        "t": false,
+        "i": false,
+        "d": true
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistDataInput.hx"
+      ]
+    },
+    "data.savestatelocal": {
+      "group": "data",
+      "params": [],
+      "events": [
+        "success",
+        "error"
+      ],
+      "flags": {
+        "s": false,
+        "c": false,
+        "t": false,
+        "i": false,
+        "d": true
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistDataInput.hx"
+      ]
+    },
+    "debuginfo.hide": {
+      "group": "debuginfo",
+      "params": [],
+      "events": [],
+      "flags": {
+        "s": false,
+        "c": false,
+        "t": false,
+        "i": false,
+        "d": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": false,
+      "sources": [
+        "AssistPlugin.hx"
+      ]
+    },
+    "debuginfo.show": {
+      "group": "debuginfo",
+      "params": [],
+      "events": [],
+      "flags": {
+        "s": false,
+        "c": false,
+        "t": false,
+        "i": false,
+        "d": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": false,
+      "sources": [
+        "AssistPlugin.hx"
+      ]
+    },
+    "dialogue.close": {
+      "group": "dialogue",
+      "params": [],
+      "events": [],
+      "flags": {
+        "s": false,
+        "c": false,
+        "t": false,
+        "i": false,
+        "d": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistNarrative.hx"
+      ]
+    },
+    "dialogue.first": {
+      "group": "dialogue",
+      "params": [],
+      "events": [],
+      "flags": {
+        "s": false,
+        "c": false,
+        "t": false,
+        "i": false,
+        "d": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistNarrative.hx"
+      ]
+    },
+    "dialogue.last": {
+      "group": "dialogue",
+      "params": [],
+      "events": [],
+      "flags": {
+        "s": false,
+        "c": false,
+        "t": false,
+        "i": false,
+        "d": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistNarrative.hx"
+      ]
+    },
+    "dialogue.loadgroup": {
+      "group": "dialogue",
+      "params": [
+        "s"
+      ],
+      "events": [
+        "success",
+        "error"
+      ],
+      "flags": {
+        "s": false,
+        "c": false,
+        "t": false,
+        "i": false,
+        "d": true
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistNarrative.hx"
+      ]
+    },
+    "dialogue.next": {
+      "group": "dialogue",
+      "params": [],
+      "events": [],
+      "flags": {
+        "s": false,
+        "c": false,
+        "t": false,
+        "i": false,
+        "d": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistNarrative.hx"
+      ]
+    },
+    "dialogue.previous": {
+      "group": "dialogue",
+      "params": [],
+      "events": [],
+      "flags": {
+        "s": false,
+        "c": false,
+        "t": false,
+        "i": false,
+        "d": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistNarrative.hx"
+      ]
+    },
+    "dialogue.start": {
+      "group": "dialogue",
+      "params": [
+        "s"
+      ],
+      "events": [],
+      "flags": {
+        "s": false,
+        "c": false,
+        "t": false,
+        "i": false,
+        "d": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistNarrative.hx"
+      ]
+    },
+    "elearning.finishfree": {
+      "group": "elearning",
+      "params": [],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "elearning.finishtracked": {
+      "group": "elearning",
+      "params": [
+        "i"
+      ],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "elearning.pausetime": {
+      "group": "elearning",
+      "params": [],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "elearning.restarttime": {
+      "group": "elearning",
+      "params": [],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "elearning.resumetime": {
+      "group": "elearning",
+      "params": [],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "float.abs": {
+      "group": "float",
+      "params": [
+        "s",
+        "b"
+      ],
+      "events": [],
+      "flags": {
+        "s": false,
+        "c": false,
+        "t": false,
+        "i": false,
+        "d": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistVariables.hx"
+      ]
+    },
+    "float.clear": {
+      "group": "float",
+      "params": [
+        "s"
+      ],
+      "events": [],
+      "flags": {
+        "s": false,
+        "c": false,
+        "t": false,
+        "i": false,
+        "d": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistVariables.hx"
+      ]
+    },
+    "float.clearall": {
+      "group": "float",
+      "params": [],
+      "events": [],
+      "flags": {
+        "s": false,
+        "c": false,
+        "t": false,
+        "i": false,
+        "d": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistVariables.hx"
+      ]
+    },
+    "float.divide": {
+      "group": "float",
+      "params": [
+        "s",
+        "f",
+        "f"
+      ],
+      "events": [],
+      "flags": {
+        "s": false,
+        "c": false,
+        "t": false,
+        "i": false,
+        "d": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistVariables.hx"
+      ]
+    },
+    "float.max": {
+      "group": "float",
+      "params": [
+        "s",
+        "f",
+        "f"
+      ],
+      "events": [],
+      "flags": {
+        "s": false,
+        "c": false,
+        "t": false,
+        "i": false,
+        "d": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistVariables.hx"
+      ]
+    },
+    "float.min": {
+      "group": "float",
+      "params": [
+        "s",
+        "f",
+        "f"
+      ],
+      "events": [],
+      "flags": {
+        "s": false,
+        "c": false,
+        "t": false,
+        "i": false,
+        "d": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistVariables.hx"
+      ]
+    },
+    "float.multiply": {
+      "group": "float",
+      "params": [
+        "s",
+        "f",
+        "f"
+      ],
+      "events": [],
+      "flags": {
+        "s": false,
+        "c": false,
+        "t": false,
+        "i": false,
+        "d": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistVariables.hx"
+      ]
+    },
+    "float.random": {
+      "group": "float",
+      "params": [
+        "s",
+        "f",
+        "f"
+      ],
+      "events": [],
+      "flags": {
+        "s": false,
+        "c": false,
+        "t": false,
+        "i": false,
+        "d": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistVariables.hx"
+      ]
+    },
+    "float.set": {
+      "group": "float",
+      "params": [
+        "s",
+        "f"
+      ],
+      "events": [],
+      "flags": {
+        "s": false,
+        "c": false,
+        "t": false,
+        "i": false,
+        "d": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistVariables.hx"
+      ]
+    },
+    "float.subtract": {
+      "group": "float",
+      "params": [
+        "s",
+        "f",
+        "f"
+      ],
+      "events": [],
+      "flags": {
+        "s": false,
+        "c": false,
+        "t": false,
+        "i": false,
+        "d": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistVariables.hx"
+      ]
+    },
+    "float.sum": {
+      "group": "float",
+      "params": [
+        "s",
+        "f",
+        "f"
+      ],
+      "events": [],
+      "flags": {
+        "s": false,
+        "c": false,
+        "t": false,
+        "i": false,
+        "d": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistVariables.hx"
+      ]
+    },
+    "float.toint": {
+      "group": "float",
+      "params": [
+        "s",
+        "f"
+      ],
+      "events": [],
+      "flags": {
+        "s": false,
+        "c": false,
+        "t": false,
+        "i": false,
+        "d": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistVariables.hx"
+      ]
+    },
+    "float.tostring": {
+      "group": "float",
+      "params": [
+        "s",
+        "f"
+      ],
+      "events": [],
+      "flags": {
+        "s": false,
+        "c": false,
+        "t": false,
+        "i": false,
+        "d": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistVariables.hx"
+      ]
+    },
+    "if.bool": {
+      "group": "if",
+      "params": [
+        "s"
+      ],
+      "events": [
+        "then",
+        "else"
+      ],
+      "flags": {
+        "s": false,
+        "c": true,
+        "t": false,
+        "i": false,
+        "d": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistVariables.hx"
+      ]
+    },
+    "if.boolequal": {
+      "group": "if",
+      "params": [
+        "b",
+        "b"
+      ],
+      "events": [
+        "then",
+        "else"
+      ],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "if.boolset": {
+      "group": "if",
+      "params": [
+        "s"
+      ],
+      "events": [
+        "then",
+        "else"
+      ],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "if.floatgreater": {
+      "group": "if",
+      "params": [
+        "f",
+        "f"
+      ],
+      "events": [
+        "then",
+        "else"
+      ],
+      "flags": {
+        "s": false,
+        "c": true,
+        "t": false,
+        "i": false,
+        "d": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistVariables.hx"
+      ]
+    },
+    "if.floatgreaterequal": {
+      "group": "if",
+      "params": [
+        "f",
+        "f"
+      ],
+      "events": [
+        "then",
+        "else"
+      ],
+      "flags": {
+        "s": false,
+        "c": true,
+        "t": false,
+        "i": false,
+        "d": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistVariables.hx"
+      ]
+    },
+    "if.floatlower": {
+      "group": "if",
+      "params": [
+        "f",
+        "f"
+      ],
+      "events": [
+        "then",
+        "else"
+      ],
+      "flags": {
+        "s": false,
+        "c": true,
+        "t": false,
+        "i": false,
+        "d": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistVariables.hx"
+      ]
+    },
+    "if.floatlowerequal": {
+      "group": "if",
+      "params": [
+        "f",
+        "f"
+      ],
+      "events": [
+        "then",
+        "else"
+      ],
+      "flags": {
+        "s": false,
+        "c": true,
+        "t": false,
+        "i": false,
+        "d": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistVariables.hx"
+      ]
+    },
+    "if.floatsdifferent": {
+      "group": "if",
+      "params": [
+        "f",
+        "f"
+      ],
+      "events": [
+        "then",
+        "else"
+      ],
+      "flags": {
+        "s": false,
+        "c": true,
+        "t": false,
+        "i": false,
+        "d": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistVariables.hx"
+      ]
+    },
+    "if.floatsequal": {
+      "group": "if",
+      "params": [
+        "f",
+        "f"
+      ],
+      "events": [
+        "then",
+        "else"
+      ],
+      "flags": {
+        "s": false,
+        "c": true,
+        "t": false,
+        "i": false,
+        "d": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistVariables.hx"
+      ]
+    },
+    "if.floatset": {
+      "group": "if",
+      "params": [
+        "s"
+      ],
+      "events": [
+        "then",
+        "else"
+      ],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "if.intgreater": {
+      "group": "if",
+      "params": [
+        "i",
+        "i"
+      ],
+      "events": [
+        "then",
+        "else"
+      ],
+      "flags": {
+        "s": false,
+        "c": true,
+        "t": false,
+        "i": false,
+        "d": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistVariables.hx"
+      ]
+    },
+    "if.intgreaterequal": {
+      "group": "if",
+      "params": [
+        "i",
+        "i"
+      ],
+      "events": [
+        "then",
+        "else"
+      ],
+      "flags": {
+        "s": false,
+        "c": true,
+        "t": false,
+        "i": false,
+        "d": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistVariables.hx"
+      ]
+    },
+    "if.intlower": {
+      "group": "if",
+      "params": [
+        "i",
+        "i"
+      ],
+      "events": [
+        "then",
+        "else"
+      ],
+      "flags": {
+        "s": false,
+        "c": true,
+        "t": false,
+        "i": false,
+        "d": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistVariables.hx"
+      ]
+    },
+    "if.intlowerequal": {
+      "group": "if",
+      "params": [
+        "i",
+        "i"
+      ],
+      "events": [
+        "then",
+        "else"
+      ],
+      "flags": {
+        "s": false,
+        "c": true,
+        "t": false,
+        "i": false,
+        "d": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistVariables.hx"
+      ]
+    },
+    "if.intsdifferent": {
+      "group": "if",
+      "params": [
+        "i",
+        "i"
+      ],
+      "events": [
+        "then",
+        "else"
+      ],
+      "flags": {
+        "s": false,
+        "c": true,
+        "t": false,
+        "i": false,
+        "d": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistVariables.hx"
+      ]
+    },
+    "if.intsequal": {
+      "group": "if",
+      "params": [
+        "i",
+        "i"
+      ],
+      "events": [
+        "then",
+        "else"
+      ],
+      "flags": {
+        "s": false,
+        "c": true,
+        "t": false,
+        "i": false,
+        "d": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistVariables.hx"
+      ]
+    },
+    "if.intset": {
+      "group": "if",
+      "params": [
+        "s"
+      ],
+      "events": [
+        "then",
+        "else"
+      ],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "if.replacefileset": {
+      "group": "if",
+      "params": [
+        "s"
+      ],
+      "events": [
+        "then",
+        "else"
+      ],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "if.replacestringset": {
+      "group": "if",
+      "params": [
+        "s"
+      ],
+      "events": [
+        "then",
+        "else"
+      ],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "if.stringcontains": {
+      "group": "if",
+      "params": [
+        "s",
+        "s"
+      ],
+      "events": [
+        "then",
+        "else"
+      ],
+      "flags": {
+        "s": false,
+        "c": true,
+        "t": false,
+        "i": false,
+        "d": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistVariables.hx"
+      ]
+    },
+    "if.stringemail": {
+      "group": "if",
+      "params": [
+        "s"
+      ],
+      "events": [
+        "then",
+        "else"
+      ],
+      "flags": {
+        "s": false,
+        "c": true,
+        "t": false,
+        "i": false,
+        "d": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistVariables.hx"
+      ]
+    },
+    "if.stringendswith": {
+      "group": "if",
+      "params": [
+        "s",
+        "s"
+      ],
+      "events": [
+        "then",
+        "else"
+      ],
+      "flags": {
+        "s": false,
+        "c": true,
+        "t": false,
+        "i": false,
+        "d": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistVariables.hx"
+      ]
+    },
+    "if.stringsdifferent": {
+      "group": "if",
+      "params": [
+        "s",
+        "s"
+      ],
+      "events": [
+        "then",
+        "else"
+      ],
+      "flags": {
+        "s": false,
+        "c": true,
+        "t": false,
+        "i": false,
+        "d": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistVariables.hx"
+      ]
+    },
+    "if.stringsequal": {
+      "group": "if",
+      "params": [
+        "s",
+        "s"
+      ],
+      "events": [
+        "then",
+        "else"
+      ],
+      "flags": {
+        "s": false,
+        "c": true,
+        "t": false,
+        "i": false,
+        "d": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistVariables.hx"
+      ]
+    },
+    "if.stringset": {
+      "group": "if",
+      "params": [
+        "s"
+      ],
+      "events": [
+        "then",
+        "else"
+      ],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "if.stringstartswith": {
+      "group": "if",
+      "params": [
+        "s",
+        "s"
+      ],
+      "events": [
+        "then",
+        "else"
+      ],
+      "flags": {
+        "s": false,
+        "c": true,
+        "t": false,
+        "i": false,
+        "d": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistVariables.hx"
+      ]
+    },
+    "input.add": {
+      "group": "input",
+      "params": [
+        "s",
+        "i",
+        "i",
+        "i",
+        "s"
+      ],
+      "events": [],
+      "flags": {
+        "s": false,
+        "c": false,
+        "t": false,
+        "i": false,
+        "d": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistDataInput.hx"
+      ]
+    },
+    "input.addnumeric": {
+      "group": "input",
+      "params": [
+        "s",
+        "i",
+        "i",
+        "i",
+        "i"
+      ],
+      "events": [],
+      "flags": {
+        "s": false,
+        "c": false,
+        "t": false,
+        "i": false,
+        "d": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistDataInput.hx"
+      ]
+    },
+    "input.addtarea": {
+      "group": "input",
+      "params": [
+        "s",
+        "i",
+        "i",
+        "i",
+        "i"
+      ],
+      "events": [],
+      "flags": {
+        "s": false,
+        "c": false,
+        "t": false,
+        "i": false,
+        "d": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistDataInput.hx"
+      ]
+    },
+    "input.addtoggle": {
+      "group": "input",
+      "params": [
+        "s",
+        "b",
+        "i",
+        "i"
+      ],
+      "events": [],
+      "flags": {
+        "s": false,
+        "c": false,
+        "t": false,
+        "i": false,
+        "d": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistDataInput.hx"
+      ]
+    },
+    "input.email": {
+      "group": "input",
+      "params": [
+        "s",
+        "s"
+      ],
+      "events": [
+        "ok",
+        "cancel"
+      ],
+      "flags": {
+        "s": false,
+        "c": false,
+        "t": false,
+        "i": true,
+        "d": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistDataInput.hx"
+      ]
+    },
+    "input.float": {
+      "group": "input",
+      "params": [
+        "s",
+        "s",
+        "f",
+        "f",
+        "f"
+      ],
+      "events": [
+        "ok",
+        "cancel"
+      ],
+      "flags": {
+        "s": false,
+        "c": false,
+        "t": false,
+        "i": true,
+        "d": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistDataInput.hx"
+      ]
+    },
+    "input.int": {
+      "group": "input",
+      "params": [
+        "s",
+        "s",
+        "i",
+        "i",
+        "i"
+      ],
+      "events": [
+        "ok",
+        "cancel"
+      ],
+      "flags": {
+        "s": false,
+        "c": false,
+        "t": false,
+        "i": true,
+        "d": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistDataInput.hx"
+      ]
+    },
+    "input.inverttoggle": {
+      "group": "input",
+      "params": [
+        "s"
+      ],
+      "events": [],
+      "flags": {
+        "s": false,
+        "c": false,
+        "t": false,
+        "i": false,
+        "d": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistDataInput.hx"
+      ]
+    },
+    "input.list": {
+      "group": "input",
+      "params": [
+        "s",
+        "s",
+        "s",
+        "s"
+      ],
+      "events": [
+        "ok",
+        "cancel"
+      ],
+      "flags": {
+        "s": false,
+        "c": false,
+        "t": false,
+        "i": true,
+        "d": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistDataInput.hx"
+      ]
+    },
+    "input.login": {
+      "group": "input",
+      "params": [],
+      "events": [
+        "ok",
+        "cancel"
+      ],
+      "flags": {
+        "s": false,
+        "c": false,
+        "t": false,
+        "i": true,
+        "d": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistDataInput.hx"
+      ]
+    },
+    "input.message": {
+      "group": "input",
+      "params": [
+        "s",
+        "s"
+      ],
+      "events": [
+        "ok",
+        "cancel"
+      ],
+      "flags": {
+        "s": false,
+        "c": false,
+        "t": false,
+        "i": true,
+        "d": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistDataInput.hx"
+      ]
+    },
+    "input.place": {
+      "group": "input",
+      "params": [
+        "s",
+        "i",
+        "i",
+        "i"
+      ],
+      "events": [],
+      "flags": {
+        "s": false,
+        "c": false,
+        "t": false,
+        "i": false,
+        "d": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistDataInput.hx"
+      ]
+    },
+    "input.placenumeric": {
+      "group": "input",
+      "params": [
+        "s",
+        "i",
+        "i",
+        "i"
+      ],
+      "events": [],
+      "flags": {
+        "s": false,
+        "c": false,
+        "t": false,
+        "i": false,
+        "d": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistDataInput.hx"
+      ]
+    },
+    "input.placetarea": {
+      "group": "input",
+      "params": [
+        "s",
+        "i",
+        "i",
+        "i",
+        "i"
+      ],
+      "events": [],
+      "flags": {
+        "s": false,
+        "c": false,
+        "t": false,
+        "i": false,
+        "d": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistDataInput.hx"
+      ]
+    },
+    "input.placetoggle": {
+      "group": "input",
+      "params": [
+        "s",
+        "i",
+        "i"
+      ],
+      "events": [],
+      "flags": {
+        "s": false,
+        "c": false,
+        "t": false,
+        "i": false,
+        "d": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistDataInput.hx"
+      ]
+    },
+    "input.remove": {
+      "group": "input",
+      "params": [
+        "s"
+      ],
+      "events": [],
+      "flags": {
+        "s": false,
+        "c": false,
+        "t": false,
+        "i": false,
+        "d": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistDataInput.hx"
+      ]
+    },
+    "input.removeall": {
+      "group": "input",
+      "params": [],
+      "events": [],
+      "flags": {
+        "s": false,
+        "c": false,
+        "t": false,
+        "i": false,
+        "d": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistDataInput.hx"
+      ]
+    },
+    "input.removeallnumerics": {
+      "group": "input",
+      "params": [],
+      "events": [],
+      "flags": {
+        "s": false,
+        "c": false,
+        "t": false,
+        "i": false,
+        "d": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistDataInput.hx"
+      ]
+    },
+    "input.removealltareas": {
+      "group": "input",
+      "params": [],
+      "events": [],
+      "flags": {
+        "s": false,
+        "c": false,
+        "t": false,
+        "i": false,
+        "d": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistDataInput.hx"
+      ]
+    },
+    "input.removealltoggles": {
+      "group": "input",
+      "params": [],
+      "events": [],
+      "flags": {
+        "s": false,
+        "c": false,
+        "t": false,
+        "i": false,
+        "d": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistDataInput.hx"
+      ]
+    },
+    "input.removenumeric": {
+      "group": "input",
+      "params": [
+        "s"
+      ],
+      "events": [],
+      "flags": {
+        "s": false,
+        "c": false,
+        "t": false,
+        "i": false,
+        "d": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistDataInput.hx"
+      ]
+    },
+    "input.removetarea": {
+      "group": "input",
+      "params": [
+        "s"
+      ],
+      "events": [],
+      "flags": {
+        "s": false,
+        "c": false,
+        "t": false,
+        "i": false,
+        "d": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistDataInput.hx"
+      ]
+    },
+    "input.removetoggle": {
+      "group": "input",
+      "params": [
+        "s"
+      ],
+      "events": [],
+      "flags": {
+        "s": false,
+        "c": false,
+        "t": false,
+        "i": false,
+        "d": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistDataInput.hx"
+      ]
+    },
+    "input.setnumeric": {
+      "group": "input",
+      "params": [
+        "s",
+        "i"
+      ],
+      "events": [],
+      "flags": {
+        "s": false,
+        "c": false,
+        "t": false,
+        "i": false,
+        "d": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistDataInput.hx"
+      ]
+    },
+    "input.setnumericbounds": {
+      "group": "input",
+      "params": [
+        "s",
+        "i",
+        "i",
+        "i"
+      ],
+      "events": [],
+      "flags": {
+        "s": false,
+        "c": false,
+        "t": false,
+        "i": false,
+        "d": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistDataInput.hx"
+      ]
+    },
+    "input.setpassword": {
+      "group": "input",
+      "params": [
+        "s",
+        "b"
+      ],
+      "events": [],
+      "flags": {
+        "s": false,
+        "c": false,
+        "t": false,
+        "i": false,
+        "d": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistDataInput.hx"
+      ]
+    },
+    "input.settext": {
+      "group": "input",
+      "params": [
+        "s",
+        "s"
+      ],
+      "events": [],
+      "flags": {
+        "s": false,
+        "c": false,
+        "t": false,
+        "i": false,
+        "d": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistDataInput.hx"
+      ]
+    },
+    "input.settextarea": {
+      "group": "input",
+      "params": [
+        "s",
+        "s"
+      ],
+      "events": [],
+      "flags": {
+        "s": false,
+        "c": false,
+        "t": false,
+        "i": false,
+        "d": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistDataInput.hx"
+      ]
+    },
+    "input.settoggle": {
+      "group": "input",
+      "params": [
+        "s",
+        "b"
+      ],
+      "events": [],
+      "flags": {
+        "s": false,
+        "c": false,
+        "t": false,
+        "i": false,
+        "d": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistDataInput.hx"
+      ]
+    },
+    "input.string": {
+      "group": "input",
+      "params": [
+        "s",
+        "s"
+      ],
+      "events": [
+        "ok",
+        "cancel"
+      ],
+      "flags": {
+        "s": false,
+        "c": false,
+        "t": false,
+        "i": true,
+        "d": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistDataInput.hx"
+      ]
+    },
+    "instance.clearall": {
+      "group": "instance",
+      "params": [
+        "s"
+      ],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "instance.clearalpha": {
+      "group": "instance",
+      "params": [
+        "s"
+      ],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "instance.clearcolor": {
+      "group": "instance",
+      "params": [
+        "s"
+      ],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "instance.clearcoloralpha": {
+      "group": "instance",
+      "params": [
+        "s"
+      ],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "instance.clearfont": {
+      "group": "instance",
+      "params": [
+        "s"
+      ],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "instance.clearfontalign": {
+      "group": "instance",
+      "params": [
+        "s"
+      ],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "instance.clearfontbackground": {
+      "group": "instance",
+      "params": [
+        "s"
+      ],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "instance.clearfontbold": {
+      "group": "instance",
+      "params": [
+        "s"
+      ],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "instance.clearfontcolor": {
+      "group": "instance",
+      "params": [
+        "s"
+      ],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "instance.clearfontitalic": {
+      "group": "instance",
+      "params": [
+        "s"
+      ],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "instance.clearfontleading": {
+      "group": "instance",
+      "params": [
+        "s"
+      ],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "instance.clearfontsize": {
+      "group": "instance",
+      "params": [
+        "s"
+      ],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "instance.clearfontspacing": {
+      "group": "instance",
+      "params": [],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": false,
+      "in_engine": true,
+      "sources": []
+    },
+    "instance.clearheight": {
+      "group": "instance",
+      "params": [
+        "s"
+      ],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "instance.clearmove": {
+      "group": "instance",
+      "params": [
+        "s"
+      ],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "instance.clearorder": {
+      "group": "instance",
+      "params": [
+        "s"
+      ],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "instance.clearpan": {
+      "group": "instance",
+      "params": [],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": false,
+      "in_engine": true,
+      "sources": []
+    },
+    "instance.clearrotation": {
+      "group": "instance",
+      "params": [
+        "s"
+      ],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "instance.clearvisible": {
+      "group": "instance",
+      "params": [
+        "s"
+      ],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "instance.clearvolume": {
+      "group": "instance",
+      "params": [
+        "s"
+      ],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "instance.clearwidth": {
+      "group": "instance",
+      "params": [
+        "s"
+      ],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "instance.clearx": {
+      "group": "instance",
+      "params": [
+        "s"
+      ],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "instance.cleary": {
+      "group": "instance",
+      "params": [
+        "s"
+      ],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "instance.clearzoom": {
+      "group": "instance",
+      "params": [
+        "s"
+      ],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "instance.isoverlapping": {
+      "group": "instance",
+      "params": [
+        "s",
+        "s"
+      ],
+      "events": [
+        "then",
+        "else"
+      ],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "instance.lesszoom": {
+      "group": "instance",
+      "params": [
+        "s",
+        "i"
+      ],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "instance.loadasset": {
+      "group": "instance",
+      "params": [
+        "s",
+        "s"
+      ],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "instance.morezoom": {
+      "group": "instance",
+      "params": [
+        "s",
+        "i"
+      ],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "instance.movedown": {
+      "group": "instance",
+      "params": [
+        "s",
+        "i"
+      ],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "instance.moveleft": {
+      "group": "instance",
+      "params": [
+        "s",
+        "i"
+      ],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "instance.moveright": {
+      "group": "instance",
+      "params": [
+        "s",
+        "i"
+      ],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "instance.moveup": {
+      "group": "instance",
+      "params": [
+        "s",
+        "i"
+      ],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "instance.next": {
+      "group": "instance",
+      "params": [
+        "s"
+      ],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "instance.pause": {
+      "group": "instance",
+      "params": [
+        "s"
+      ],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "instance.play": {
+      "group": "instance",
+      "params": [
+        "s"
+      ],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "instance.playpause": {
+      "group": "instance",
+      "params": [
+        "s"
+      ],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "instance.previous": {
+      "group": "instance",
+      "params": [
+        "s"
+      ],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "instance.scrollbottom": {
+      "group": "instance",
+      "params": [
+        "s"
+      ],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "instance.scrolldown": {
+      "group": "instance",
+      "params": [
+        "s"
+      ],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "instance.scrolltop": {
+      "group": "instance",
+      "params": [
+        "s"
+      ],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "instance.scrollup": {
+      "group": "instance",
+      "params": [
+        "s"
+      ],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "instance.seek": {
+      "group": "instance",
+      "params": [
+        "s",
+        "i"
+      ],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "instance.setalpha": {
+      "group": "instance",
+      "params": [
+        "s",
+        "f"
+      ],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "instance.setcolor": {
+      "group": "instance",
+      "params": [
+        "s",
+        "s"
+      ],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "instance.setcoloralpha": {
+      "group": "instance",
+      "params": [
+        "s",
+        "f"
+      ],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "instance.setfont": {
+      "group": "instance",
+      "params": [
+        "s",
+        "s"
+      ],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "instance.setfontalign": {
+      "group": "instance",
+      "params": [
+        "s",
+        "s"
+      ],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "instance.setfontbackground": {
+      "group": "instance",
+      "params": [
+        "s",
+        "e"
+      ],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "instance.setfontbold": {
+      "group": "instance",
+      "params": [
+        "s",
+        "b"
+      ],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "instance.setfontcolor": {
+      "group": "instance",
+      "params": [
+        "s",
+        "s"
+      ],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "instance.setfontitalic": {
+      "group": "instance",
+      "params": [
+        "s",
+        "b"
+      ],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "instance.setfontleading": {
+      "group": "instance",
+      "params": [
+        "s",
+        "i"
+      ],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "instance.setfontsize": {
+      "group": "instance",
+      "params": [
+        "s",
+        "i"
+      ],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "instance.setfontspacing": {
+      "group": "instance",
+      "params": [],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": false,
+      "in_engine": true,
+      "sources": []
+    },
+    "instance.setheight": {
+      "group": "instance",
+      "params": [
+        "s",
+        "f"
+      ],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "instance.setorder": {
+      "group": "instance",
+      "params": [
+        "s",
+        "i"
+      ],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "instance.setpan": {
+      "group": "instance",
+      "params": [],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": false,
+      "in_engine": true,
+      "sources": []
+    },
+    "instance.setparagraph": {
+      "group": "instance",
+      "params": [
+        "s",
+        "s"
+      ],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "instance.setrotation": {
+      "group": "instance",
+      "params": [
+        "s",
+        "i"
+      ],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "instance.setvisible": {
+      "group": "instance",
+      "params": [
+        "s",
+        "b"
+      ],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "instance.setvolume": {
+      "group": "instance",
+      "params": [
+        "s",
+        "f"
+      ],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "instance.setwidth": {
+      "group": "instance",
+      "params": [
+        "s",
+        "f"
+      ],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "instance.setx": {
+      "group": "instance",
+      "params": [
+        "s",
+        "f"
+      ],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "instance.sety": {
+      "group": "instance",
+      "params": [
+        "s",
+        "f"
+      ],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "instance.startdrag": {
+      "group": "instance",
+      "params": [
+        "s"
+      ],
+      "events": [
+        "complete"
+      ],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "instance.stop": {
+      "group": "instance",
+      "params": [
+        "s"
+      ],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "instance.stopdrag": {
+      "group": "instance",
+      "params": [],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "instance.zoom": {
+      "group": "instance",
+      "params": [
+        "s"
+      ],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "int.abs": {
+      "group": "int",
+      "params": [
+        "s",
+        "i"
+      ],
+      "events": [],
+      "flags": {
+        "s": false,
+        "c": false,
+        "t": false,
+        "i": false,
+        "d": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistVariables.hx"
+      ]
+    },
+    "int.clear": {
+      "group": "int",
+      "params": [
+        "s"
+      ],
+      "events": [],
+      "flags": {
+        "s": false,
+        "c": false,
+        "t": false,
+        "i": false,
+        "d": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistVariables.hx"
+      ]
+    },
+    "int.clearall": {
+      "group": "int",
+      "params": [],
+      "events": [],
+      "flags": {
+        "s": false,
+        "c": false,
+        "t": false,
+        "i": false,
+        "d": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistVariables.hx"
+      ]
+    },
+    "int.divide": {
+      "group": "int",
+      "params": [
+        "s",
+        "i",
+        "i"
+      ],
+      "events": [],
+      "flags": {
+        "s": false,
+        "c": false,
+        "t": false,
+        "i": false,
+        "d": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistVariables.hx"
+      ]
+    },
+    "int.max": {
+      "group": "int",
+      "params": [
+        "s",
+        "i",
+        "i"
+      ],
+      "events": [],
+      "flags": {
+        "s": false,
+        "c": false,
+        "t": false,
+        "i": false,
+        "d": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistVariables.hx"
+      ]
+    },
+    "int.min": {
+      "group": "int",
+      "params": [
+        "s",
+        "i",
+        "i"
+      ],
+      "events": [],
+      "flags": {
+        "s": false,
+        "c": false,
+        "t": false,
+        "i": false,
+        "d": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistVariables.hx"
+      ]
+    },
+    "int.multiply": {
+      "group": "int",
+      "params": [
+        "s",
+        "i",
+        "i"
+      ],
+      "events": [],
+      "flags": {
+        "s": false,
+        "c": false,
+        "t": false,
+        "i": false,
+        "d": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistVariables.hx"
+      ]
+    },
+    "int.random": {
+      "group": "int",
+      "params": [
+        "s",
+        "i",
+        "i"
+      ],
+      "events": [],
+      "flags": {
+        "s": false,
+        "c": false,
+        "t": false,
+        "i": false,
+        "d": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistVariables.hx"
+      ]
+    },
+    "int.set": {
+      "group": "int",
+      "params": [
+        "s",
+        "i"
+      ],
+      "events": [],
+      "flags": {
+        "s": false,
+        "c": false,
+        "t": false,
+        "i": false,
+        "d": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistVariables.hx"
+      ]
+    },
+    "int.subtract": {
+      "group": "int",
+      "params": [
+        "s",
+        "i",
+        "i"
+      ],
+      "events": [],
+      "flags": {
+        "s": false,
+        "c": false,
+        "t": false,
+        "i": false,
+        "d": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistVariables.hx"
+      ]
+    },
+    "int.sum": {
+      "group": "int",
+      "params": [
+        "s",
+        "i",
+        "i"
+      ],
+      "events": [],
+      "flags": {
+        "s": false,
+        "c": false,
+        "t": false,
+        "i": false,
+        "d": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistVariables.hx"
+      ]
+    },
+    "int.switch": {
+      "group": "int",
+      "params": [
+        "i"
+      ],
+      "events": [
+        "case"
+      ],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "int.switchcase": {
+      "group": "int",
+      "params": [
+        "i"
+      ],
+      "events": [
+        "then"
+      ],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "int.switchdefault": {
+      "group": "int",
+      "params": [],
+      "events": [
+        "then"
+      ],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "int.tofloat": {
+      "group": "int",
+      "params": [
+        "s",
+        "i"
+      ],
+      "events": [],
+      "flags": {
+        "s": false,
+        "c": false,
+        "t": false,
+        "i": false,
+        "d": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistVariables.hx"
+      ]
+    },
+    "int.tostring": {
+      "group": "int",
+      "params": [
+        "s",
+        "i"
+      ],
+      "events": [],
+      "flags": {
+        "s": false,
+        "c": false,
+        "t": false,
+        "i": false,
+        "d": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistVariables.hx"
+      ]
+    },
+    "inventory.addconsumable": {
+      "group": "inventory",
+      "params": [
+        "s",
+        "i"
+      ],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "inventory.addkeyitem": {
+      "group": "inventory",
+      "params": [
+        "s"
+      ],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "inventory.clearconsumables": {
+      "group": "inventory",
+      "params": [],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "inventory.clearkeyitems": {
+      "group": "inventory",
+      "params": [],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "inventory.close": {
+      "group": "inventory",
+      "params": [],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "inventory.consfromstring": {
+      "group": "inventory",
+      "params": [
+        "s"
+      ],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "inventory.constostring": {
+      "group": "inventory",
+      "params": [
+        "s"
+      ],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "inventory.consumeitem": {
+      "group": "inventory",
+      "params": [
+        "s"
+      ],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "inventory.fromstring": {
+      "group": "inventory",
+      "params": [
+        "s"
+      ],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "inventory.haskeyitem": {
+      "group": "inventory",
+      "params": [
+        "s"
+      ],
+      "events": [
+        "then",
+        "else"
+      ],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "inventory.keyfromstring": {
+      "group": "inventory",
+      "params": [
+        "s"
+      ],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "inventory.keytostring": {
+      "group": "inventory",
+      "params": [
+        "s"
+      ],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "inventory.removeconsumable": {
+      "group": "inventory",
+      "params": [
+        "s"
+      ],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "inventory.removekeyitem": {
+      "group": "inventory",
+      "params": [
+        "s"
+      ],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "inventory.show": {
+      "group": "inventory",
+      "params": [],
+      "events": [
+        "complete"
+      ],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "inventory.tostring": {
+      "group": "inventory",
+      "params": [
+        "s"
+      ],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "mouse.hide": {
+      "group": "mouse",
+      "params": [],
+      "events": [],
+      "flags": {
+        "s": false,
+        "c": false,
+        "t": false,
+        "i": false,
+        "d": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistDataInput.hx"
+      ]
+    },
+    "mouse.show": {
+      "group": "mouse",
+      "params": [],
+      "events": [],
+      "flags": {
+        "s": false,
+        "c": false,
+        "t": false,
+        "i": false,
+        "d": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistDataInput.hx"
+      ]
+    },
+    "movie.load": {
+      "group": "movie",
+      "params": [
+        "s"
+      ],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "overlay.show": {
+      "group": "overlay",
+      "params": [
+        "s",
+        "s"
+      ],
+      "events": [
+        "success",
+        "error"
+      ],
+      "flags": {
+        "s": false,
+        "c": false,
+        "t": false,
+        "i": false,
+        "d": true
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": false,
+      "sources": [
+        "AssistPlugin.hx"
+      ]
+    },
+    "replace.clearallfiles": {
+      "group": "replace",
+      "params": [],
+      "events": [],
+      "flags": {
+        "s": false,
+        "c": false,
+        "t": false,
+        "i": false,
+        "d": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistPlus.hx"
+      ]
+    },
+    "replace.clearallstrings": {
+      "group": "replace",
+      "params": [],
+      "events": [],
+      "flags": {
+        "s": false,
+        "c": false,
+        "t": false,
+        "i": false,
+        "d": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistPlus.hx"
+      ]
+    },
+    "replace.clearfile": {
+      "group": "replace",
+      "params": [
+        "s"
+      ],
+      "events": [],
+      "flags": {
+        "s": false,
+        "c": false,
+        "t": false,
+        "i": false,
+        "d": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistPlus.hx"
+      ]
+    },
+    "replace.clearstring": {
+      "group": "replace",
+      "params": [
+        "s"
+      ],
+      "events": [],
+      "flags": {
+        "s": false,
+        "c": false,
+        "t": false,
+        "i": false,
+        "d": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistPlus.hx"
+      ]
+    },
+    "replace.origin": {
+      "group": "replace",
+      "params": [
+        "s"
+      ],
+      "events": [],
+      "flags": {
+        "s": false,
+        "c": false,
+        "t": false,
+        "i": false,
+        "d": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistPlus.hx"
+      ]
+    },
+    "replace.setfile": {
+      "group": "replace",
+      "params": [
+        "s",
+        "s"
+      ],
+      "events": [],
+      "flags": {
+        "s": false,
+        "c": false,
+        "t": false,
+        "i": false,
+        "d": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistPlus.hx"
+      ]
+    },
+    "replace.setstring": {
+      "group": "replace",
+      "params": [
+        "s",
+        "s"
+      ],
+      "events": [],
+      "flags": {
+        "s": false,
+        "c": false,
+        "t": false,
+        "i": false,
+        "d": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistPlus.hx"
+      ]
+    },
+    "run": {
+      "group": "special",
+      "params": [
+        "s"
+      ],
+      "events": [],
+      "flags": {
+        "s": false,
+        "c": false,
+        "t": false,
+        "i": false,
+        "d": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistPlus.hx"
+      ]
+    },
+    "runtime.endkiosk": {
+      "group": "runtime",
+      "params": [],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "runtime.ifbrowser": {
+      "group": "runtime",
+      "params": [],
+      "events": [
+        "then",
+        "else"
+      ],
+      "flags": {
+        "s": false,
+        "c": true,
+        "t": false,
+        "i": false,
+        "d": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistRuntime.hx"
+      ]
+    },
+    "runtime.ifdataexist": {
+      "group": "runtime",
+      "params": [
+        "s"
+      ],
+      "events": [
+        "then",
+        "else"
+      ],
+      "flags": {
+        "s": false,
+        "c": true,
+        "t": false,
+        "i": false,
+        "d": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistRuntime.hx"
+      ]
+    },
+    "runtime.install": {
+      "group": "runtime",
+      "params": [],
+      "events": [],
+      "flags": {
+        "s": false,
+        "c": false,
+        "t": false,
+        "i": false,
+        "d": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistRuntime.hx"
+      ]
+    },
+    "runtime.loaddata": {
+      "group": "runtime",
+      "params": [
+        "s"
+      ],
+      "events": [
+        "success",
+        "error"
+      ],
+      "flags": {
+        "s": false,
+        "c": false,
+        "t": false,
+        "i": false,
+        "d": true
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistRuntime.hx"
+      ]
+    },
+    "runtime.quit": {
+      "group": "runtime",
+      "params": [],
+      "events": [],
+      "flags": {
+        "s": false,
+        "c": false,
+        "t": false,
+        "i": false,
+        "d": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistRuntime.hx"
+      ]
+    },
+    "runtime.savedata": {
+      "group": "runtime",
+      "params": [
+        "s"
+      ],
+      "events": [],
+      "flags": {
+        "s": false,
+        "c": false,
+        "t": false,
+        "i": false,
+        "d": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistRuntime.hx"
+      ]
+    },
+    "runtime.startkiosk": {
+      "group": "runtime",
+      "params": [],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "scene.historyback": {
+      "group": "scene",
+      "params": [],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "scene.load": {
+      "group": "scene",
+      "params": [
+        "s"
+      ],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "scene.loadfirstkeyframe": {
+      "group": "scene",
+      "params": [],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "scene.loadkeyframe": {
+      "group": "scene",
+      "params": [
+        "i"
+      ],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "scene.loadlastkeyframe": {
+      "group": "scene",
+      "params": [],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "scene.move": {
+      "group": "scene",
+      "params": [
+        "f",
+        "f"
+      ],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "scene.movebottom": {
+      "group": "scene",
+      "params": [],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "scene.movecenter": {
+      "group": "scene",
+      "params": [],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "scene.moveleft": {
+      "group": "scene",
+      "params": [],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "scene.movereset": {
+      "group": "scene",
+      "params": [],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "scene.moveright": {
+      "group": "scene",
+      "params": [],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "scene.movetop": {
+      "group": "scene",
+      "params": [],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "scene.navigate": {
+      "group": "scene",
+      "params": [
+        "s"
+      ],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "scene.nextkeyframe": {
+      "group": "scene",
+      "params": [],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "scene.pause": {
+      "group": "scene",
+      "params": [],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "scene.play": {
+      "group": "scene",
+      "params": [],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "scene.playpause": {
+      "group": "scene",
+      "params": [],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "scene.previouskeyframe": {
+      "group": "scene",
+      "params": [],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "scene.reset": {
+      "group": "scene",
+      "params": [],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "scene.shake": {
+      "group": "scene",
+      "params": [
+        "f",
+        "f"
+      ],
+      "events": [
+        "end"
+      ],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "scene.zoomdecrease": {
+      "group": "scene",
+      "params": [
+        "f"
+      ],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "scene.zoomincrease": {
+      "group": "scene",
+      "params": [
+        "f"
+      ],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "scene.zoomreset": {
+      "group": "scene",
+      "params": [],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "scene.zoomset": {
+      "group": "scene",
+      "params": [
+        "f"
+      ],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "share.facebook": {
+      "group": "share",
+      "params": [
+        "b"
+      ],
+      "events": [],
+      "flags": {
+        "s": false,
+        "c": false,
+        "t": false,
+        "i": false,
+        "d": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": false,
+      "sources": [
+        "AssistPlugin.hx"
+      ]
+    },
+    "share.linkedin": {
+      "group": "share",
+      "params": [
+        "b"
+      ],
+      "events": [],
+      "flags": {
+        "s": false,
+        "c": false,
+        "t": false,
+        "i": false,
+        "d": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": false,
+      "sources": [
+        "AssistPlugin.hx"
+      ]
+    },
+    "share.pinterest": {
+      "group": "share",
+      "params": [
+        "b"
+      ],
+      "events": [],
+      "flags": {
+        "s": false,
+        "c": false,
+        "t": false,
+        "i": false,
+        "d": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": false,
+      "sources": [
+        "AssistPlugin.hx"
+      ]
+    },
+    "share.reddit": {
+      "group": "share",
+      "params": [
+        "b"
+      ],
+      "events": [],
+      "flags": {
+        "s": false,
+        "c": false,
+        "t": false,
+        "i": false,
+        "d": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": false,
+      "sources": [
+        "AssistPlugin.hx"
+      ]
+    },
+    "share.x": {
+      "group": "share",
+      "params": [
+        "b"
+      ],
+      "events": [],
+      "flags": {
+        "s": false,
+        "c": false,
+        "t": false,
+        "i": false,
+        "d": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": false,
+      "sources": [
+        "AssistPlugin.hx"
+      ]
+    },
+    "showtime.clearname": {
+      "group": "showtime",
+      "params": [],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "showtime.delallglobal": {
+      "group": "showtime",
+      "params": [],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "showtime.delallval": {
+      "group": "showtime",
+      "params": [],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "showtime.delglobal": {
+      "group": "showtime",
+      "params": [
+        "s"
+      ],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "showtime.delval": {
+      "group": "showtime",
+      "params": [
+        "s"
+      ],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "showtime.event": {
+      "group": "showtime",
+      "params": [
+        "s"
+      ],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "showtime.getglobal": {
+      "group": "showtime",
+      "params": [
+        "s",
+        "s"
+      ],
+      "events": [
+        "then"
+      ],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "showtime.getname": {
+      "group": "showtime",
+      "params": [],
+      "events": [
+        "then"
+      ],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "showtime.getval": {
+      "group": "showtime",
+      "params": [
+        "s",
+        "s"
+      ],
+      "events": [
+        "then"
+      ],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "showtime.hardware": {
+      "group": "showtime",
+      "params": [
+        "s",
+        "e",
+        "e",
+        "e",
+        "e",
+        "e",
+        "e",
+        "e"
+      ],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "showtime.setglobal": {
+      "group": "showtime",
+      "params": [
+        "s",
+        "s"
+      ],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "showtime.setname": {
+      "group": "showtime",
+      "params": [
+        "s"
+      ],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "showtime.setval": {
+      "group": "showtime",
+      "params": [
+        "s",
+        "s"
+      ],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "snippets.load": {
+      "group": "snippets",
+      "params": [
+        "s"
+      ],
+      "events": [
+        "success",
+        "error"
+      ],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "snippets.unload": {
+      "group": "snippets",
+      "params": [
+        "s"
+      ],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "string.clear": {
+      "group": "string",
+      "params": [
+        "s"
+      ],
+      "events": [],
+      "flags": {
+        "s": false,
+        "c": false,
+        "t": false,
+        "i": false,
+        "d": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistVariables.hx"
+      ]
+    },
+    "string.clearall": {
+      "group": "string",
+      "params": [],
+      "events": [],
+      "flags": {
+        "s": false,
+        "c": false,
+        "t": false,
+        "i": false,
+        "d": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistVariables.hx"
+      ]
+    },
+    "string.clearglobal": {
+      "group": "string",
+      "params": [
+        "s"
+      ],
+      "events": [],
+      "flags": {
+        "s": false,
+        "c": false,
+        "t": false,
+        "i": false,
+        "d": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistVariables.hx"
+      ]
+    },
+    "string.concat": {
+      "group": "string",
+      "params": [
+        "s",
+        "s",
+        "s"
+      ],
+      "events": [],
+      "flags": {
+        "s": false,
+        "c": false,
+        "t": false,
+        "i": false,
+        "d": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistVariables.hx"
+      ]
+    },
+    "string.loadfile": {
+      "group": "string",
+      "params": [
+        "s"
+      ],
+      "events": [
+        "success",
+        "error"
+      ],
+      "flags": {
+        "s": false,
+        "c": false,
+        "t": false,
+        "i": false,
+        "d": true
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistVariables.hx"
+      ]
+    },
+    "string.replace": {
+      "group": "string",
+      "params": [
+        "s",
+        "s",
+        "s",
+        "s"
+      ],
+      "events": [],
+      "flags": {
+        "s": false,
+        "c": false,
+        "t": false,
+        "i": false,
+        "d": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistVariables.hx"
+      ]
+    },
+    "string.set": {
+      "group": "string",
+      "params": [
+        "s",
+        "s"
+      ],
+      "events": [],
+      "flags": {
+        "s": false,
+        "c": false,
+        "t": false,
+        "i": false,
+        "d": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistVariables.hx"
+      ]
+    },
+    "string.setglobal": {
+      "group": "string",
+      "params": [
+        "s",
+        "s"
+      ],
+      "events": [],
+      "flags": {
+        "s": false,
+        "c": false,
+        "t": false,
+        "i": false,
+        "d": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistVariables.hx"
+      ]
+    },
+    "string.setgroup": {
+      "group": "string",
+      "params": [
+        "s"
+      ],
+      "events": [],
+      "flags": {
+        "s": false,
+        "c": false,
+        "t": false,
+        "i": false,
+        "d": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistVariables.hx"
+      ]
+    },
+    "string.switch": {
+      "group": "string",
+      "params": [
+        "s"
+      ],
+      "events": [
+        "case"
+      ],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "string.switchcase": {
+      "group": "string",
+      "params": [
+        "s"
+      ],
+      "events": [
+        "then"
+      ],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "string.switchdefault": {
+      "group": "string",
+      "params": [],
+      "events": [
+        "then"
+      ],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "string.tofloat": {
+      "group": "string",
+      "params": [
+        "s",
+        "s"
+      ],
+      "events": [],
+      "flags": {
+        "s": false,
+        "c": false,
+        "t": false,
+        "i": false,
+        "d": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistVariables.hx"
+      ]
+    },
+    "string.toint": {
+      "group": "string",
+      "params": [
+        "s",
+        "s"
+      ],
+      "events": [],
+      "flags": {
+        "s": false,
+        "c": false,
+        "t": false,
+        "i": false,
+        "d": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistVariables.hx"
+      ]
+    },
+    "system.calljs": {
+      "group": "system",
+      "params": [
+        "s"
+      ],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "system.closeembed": {
+      "group": "system",
+      "params": [],
+      "events": [],
+      "flags": {
+        "s": false,
+        "c": false,
+        "t": false,
+        "i": false,
+        "d": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistPlus.hx"
+      ]
+    },
+    "system.closeqr": {
+      "group": "system",
+      "params": [],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "system.copytext": {
+      "group": "system",
+      "params": [
+        "s"
+      ],
+      "events": [],
+      "flags": {
+        "s": false,
+        "c": false,
+        "t": false,
+        "i": false,
+        "d": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistPlus.hx"
+      ]
+    },
+    "system.embedplace": {
+      "group": "system",
+      "params": [
+        "i",
+        "i",
+        "i",
+        "i"
+      ],
+      "events": [],
+      "flags": {
+        "s": false,
+        "c": false,
+        "t": false,
+        "i": false,
+        "d": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistPlus.hx"
+      ]
+    },
+    "system.embedreset": {
+      "group": "system",
+      "params": [],
+      "events": [],
+      "flags": {
+        "s": false,
+        "c": false,
+        "t": false,
+        "i": false,
+        "d": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistPlus.hx"
+      ]
+    },
+    "system.embedshow": {
+      "group": "system",
+      "params": [
+        "s",
+        "f",
+        "f",
+        "f",
+        "f"
+      ],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "system.embedtab": {
+      "group": "system",
+      "params": [
+        "s"
+      ],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "system.fullscreen": {
+      "group": "system",
+      "params": [],
+      "events": [],
+      "flags": {
+        "s": false,
+        "c": false,
+        "t": false,
+        "i": false,
+        "d": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistPlus.hx"
+      ]
+    },
+    "system.getqr": {
+      "group": "system",
+      "params": [
+        "i",
+        "i",
+        "i"
+      ],
+      "events": [
+        "complete"
+      ],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": []
+    },
+    "system.ifdesktop": {
+      "group": "system",
+      "params": [],
+      "events": [
+        "then",
+        "else"
+      ],
+      "flags": {
+        "s": false,
+        "c": true,
+        "t": false,
+        "i": false,
+        "d": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistPlus.hx"
+      ]
+    },
+    "system.ifhorizontal": {
+      "group": "system",
+      "params": [],
+      "events": [
+        "then",
+        "else"
+      ],
+      "flags": {
+        "s": false,
+        "c": true,
+        "t": false,
+        "i": false,
+        "d": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistPlus.hx"
+      ]
+    },
+    "system.ifmobile": {
+      "group": "system",
+      "params": [],
+      "events": [
+        "then",
+        "else"
+      ],
+      "flags": {
+        "s": false,
+        "c": true,
+        "t": false,
+        "i": false,
+        "d": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistPlus.hx"
+      ]
+    },
+    "system.ifplayer": {
+      "group": "system",
+      "params": [],
+      "events": [
+        "then",
+        "else"
+      ],
+      "flags": {
+        "s": false,
+        "c": true,
+        "t": false,
+        "i": false,
+        "d": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistPlus.hx"
+      ]
+    },
+    "system.ifpublish": {
+      "group": "system",
+      "params": [],
+      "events": [
+        "then",
+        "else"
+      ],
+      "flags": {
+        "s": false,
+        "c": true,
+        "t": false,
+        "i": false,
+        "d": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistPlus.hx"
+      ]
+    },
+    "system.ifpwa": {
+      "group": "system",
+      "params": [],
+      "events": [
+        "then",
+        "else"
+      ],
+      "flags": {
+        "s": false,
+        "c": true,
+        "t": false,
+        "i": false,
+        "d": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistPlus.hx"
+      ]
+    },
+    "system.ifpwainstalled": {
+      "group": "system",
+      "params": [],
+      "events": [
+        "then",
+        "else"
+      ],
+      "flags": {
+        "s": false,
+        "c": true,
+        "t": false,
+        "i": false,
+        "d": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistPlus.hx"
+      ]
+    },
+    "system.ifvertical": {
+      "group": "system",
+      "params": [],
+      "events": [
+        "then",
+        "else"
+      ],
+      "flags": {
+        "s": false,
+        "c": true,
+        "t": false,
+        "i": false,
+        "d": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistPlus.hx"
+      ]
+    },
+    "system.ifwebsite": {
+      "group": "system",
+      "params": [],
+      "events": [
+        "then",
+        "else"
+      ],
+      "flags": {
+        "s": false,
+        "c": true,
+        "t": false,
+        "i": false,
+        "d": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistPlus.hx"
+      ]
+    },
+    "system.logout": {
+      "group": "system",
+      "params": [],
+      "events": [],
+      "flags": {
+        "s": false,
+        "c": false,
+        "t": false,
+        "i": false,
+        "d": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistPlus.hx"
+      ]
+    },
+    "system.openembed": {
+      "group": "system",
+      "params": [
+        "s"
+      ],
+      "events": [],
+      "flags": {
+        "s": false,
+        "c": false,
+        "t": false,
+        "i": false,
+        "d": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistPlus.hx"
+      ]
+    },
+    "system.openurl": {
+      "group": "system",
+      "params": [
+        "s"
+      ],
+      "events": [],
+      "flags": {
+        "s": false,
+        "c": false,
+        "t": false,
+        "i": false,
+        "d": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistPlus.hx"
+      ]
+    },
+    "system.pwainstall": {
+      "group": "system",
+      "params": [],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": false,
+      "in_engine": true,
+      "sources": []
+    },
+    "system.quit": {
+      "group": "system",
+      "params": [],
+      "events": [],
+      "flags": {},
+      "in_assist": false,
+      "in_action_info": false,
+      "in_engine": true,
+      "sources": []
+    },
+    "system.sendevent": {
+      "group": "system",
+      "params": [
+        "s"
+      ],
+      "events": [],
+      "flags": {
+        "s": false,
+        "c": false,
+        "t": false,
+        "i": false,
+        "d": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistPlus.hx"
+      ]
+    },
+    "system.setkftime": {
+      "group": "system",
+      "params": [
+        "i"
+      ],
+      "events": [],
+      "flags": {
+        "s": false,
+        "c": false,
+        "t": false,
+        "i": false,
+        "d": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistPlus.hx"
+      ]
+    },
+    "system.visitoringroup": {
+      "group": "system",
+      "params": [
+        "s"
+      ],
+      "events": [
+        "then",
+        "else"
+      ],
+      "flags": {
+        "s": false,
+        "c": true,
+        "t": false,
+        "i": false,
+        "d": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistPlus.hx"
+      ]
+    },
+    "target.clear": {
+      "group": "target",
+      "params": [],
+      "events": [],
+      "flags": {
+        "s": false,
+        "c": false,
+        "t": false,
+        "i": false,
+        "d": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistDataInput.hx"
+      ]
+    },
+    "target.hide": {
+      "group": "target",
+      "params": [],
+      "events": [],
+      "flags": {
+        "s": false,
+        "c": false,
+        "t": false,
+        "i": false,
+        "d": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistDataInput.hx"
+      ]
+    },
+    "target.set": {
+      "group": "target",
+      "params": [
+        "s"
+      ],
+      "events": [],
+      "flags": {
+        "s": false,
+        "c": false,
+        "t": false,
+        "i": false,
+        "d": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistDataInput.hx"
+      ]
+    },
+    "target.setposition": {
+      "group": "target",
+      "params": [
+        "i",
+        "i"
+      ],
+      "events": [],
+      "flags": {
+        "s": false,
+        "c": false,
+        "t": false,
+        "i": false,
+        "d": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistDataInput.hx"
+      ]
+    },
+    "target.show": {
+      "group": "target",
+      "params": [],
+      "events": [],
+      "flags": {
+        "s": false,
+        "c": false,
+        "t": false,
+        "i": false,
+        "d": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistDataInput.hx"
+      ]
+    },
+    "target.toggle": {
+      "group": "target",
+      "params": [],
+      "events": [],
+      "flags": {
+        "s": false,
+        "c": false,
+        "t": false,
+        "i": false,
+        "d": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistDataInput.hx"
+      ]
+    },
+    "timer.clear": {
+      "group": "timer",
+      "params": [
+        "s"
+      ],
+      "events": [],
+      "flags": {
+        "s": false,
+        "c": false,
+        "t": false,
+        "i": false,
+        "d": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistPlus.hx"
+      ]
+    },
+    "timer.clearall": {
+      "group": "timer",
+      "params": [],
+      "events": [],
+      "flags": {
+        "s": false,
+        "c": false,
+        "t": false,
+        "i": false,
+        "d": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistPlus.hx"
+      ]
+    },
+    "timer.set": {
+      "group": "timer",
+      "params": [
+        "s",
+        "i",
+        "i"
+      ],
+      "events": [
+        "tick",
+        "end"
+      ],
+      "flags": {
+        "s": false,
+        "c": false,
+        "t": true,
+        "i": false,
+        "d": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": true,
+      "sources": [
+        "AssistPlus.hx"
+      ]
+    },
+    "trace": {
+      "group": "special",
+      "params": [
+        "s"
+      ],
+      "events": [],
+      "flags": {
+        "s": false,
+        "c": false,
+        "t": false,
+        "i": false,
+        "d": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": false,
+      "sources": [
+        "AssistPlugin.hx"
+      ]
+    },
+    "trace.bools": {
+      "group": "trace",
+      "params": [],
+      "events": [],
+      "flags": {
+        "s": false,
+        "c": false,
+        "t": false,
+        "i": false,
+        "d": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": false,
+      "sources": [
+        "AssistPlugin.hx"
+      ]
+    },
+    "trace.floats": {
+      "group": "trace",
+      "params": [],
+      "events": [],
+      "flags": {
+        "s": false,
+        "c": false,
+        "t": false,
+        "i": false,
+        "d": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": false,
+      "sources": [
+        "AssistPlugin.hx"
+      ]
+    },
+    "trace.ints": {
+      "group": "trace",
+      "params": [],
+      "events": [],
+      "flags": {
+        "s": false,
+        "c": false,
+        "t": false,
+        "i": false,
+        "d": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": false,
+      "sources": [
+        "AssistPlugin.hx"
+      ]
+    },
+    "trace.strings": {
+      "group": "trace",
+      "params": [],
+      "events": [],
+      "flags": {
+        "s": false,
+        "c": false,
+        "t": false,
+        "i": false,
+        "d": false
+      },
+      "in_assist": true,
+      "in_action_info": true,
+      "in_engine": false,
+      "sources": [
+        "AssistPlugin.hx"
+      ]
+    },
+    "trace.vars": {
+      "group": "trace",
+      "params": [],
+      "events": [],
+      "flags": {
+        "s": false,
+        "c": false,
+        "t": false,
+        "i": false,
+        "d": false
+      },
+      "in_assist": true,
+      "in_action_info": false,
+      "in_engine": false,
+      "sources": [
+        "AssistPlugin.hx"
+      ]
+    }
+  }
+}
