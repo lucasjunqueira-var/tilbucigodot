@@ -55,7 +55,11 @@ func register() -> void:
 func action_create(params: Array, _events: Dictionary) -> bool:
 	if params.is_empty():
 		return false
-	return engine.vars.create_array(engine.resolve_string(params[0]))
+	var array_name: String = engine.resolve_string(params[0])
+	# ScriptParser returns false when the array already exists.
+	if engine.vars.has_array(array_name):
+		return false
+	return engine.vars.create_array(array_name)
 
 
 func action_remove(params: Array, _events: Dictionary) -> bool:
@@ -68,7 +72,9 @@ func action_push(params: Array, _events: Dictionary) -> bool:
 	if params.size() < 2:
 		return false
 	var array_name: String = engine.resolve_string(params[0])
-	return engine.vars.array_push(array_name, engine.resolve_string(params[1]))
+	# ScriptParser stores Std.string(param[1]); "$name"/"#name" values are
+	# resolved when the value is read back by the get/current/next actions.
+	return engine.vars.array_push(array_name, _stored(params[1]))
 
 
 func action_set(params: Array, _events: Dictionary) -> bool:
@@ -76,7 +82,7 @@ func action_set(params: Array, _events: Dictionary) -> bool:
 		return false
 	var array_name: String = engine.resolve_string(params[0])
 	var position: int = engine.resolve_int(params[1])
-	return engine.vars.array_set(array_name, position, engine.resolve_string(params[2]))
+	return engine.vars.array_set(array_name, position, _stored(params[2]))
 
 
 func action_clear(params: Array, _events: Dictionary) -> bool:
@@ -89,6 +95,8 @@ func action_set_index(params: Array, _events: Dictionary) -> bool:
 	if params.size() < 2:
 		return false
 	var array_name: String = engine.resolve_string(params[0])
+	if not engine.vars.has_array(array_name):
+		return false
 	return engine.vars.array_set_index(array_name, engine.resolve_int(params[1]))
 
 
@@ -96,6 +104,8 @@ func action_get_index(params: Array, _events: Dictionary) -> bool:
 	if params.size() < 2:
 		return false
 	var array_name: String = engine.resolve_string(params[0])
+	if not engine.vars.has_array(array_name):
+		return false
 	var target: String = engine.resolve_string(params[1])
 	engine.vars.set_int(target, engine.vars.array_index(array_name))
 	return true
@@ -105,31 +115,42 @@ func action_to_string(params: Array, _events: Dictionary) -> bool:
 	if params.size() < 2:
 		return false
 	var array_name: String = engine.resolve_string(params[0])
+	if not engine.vars.has_array(array_name):
+		return false
 	var target: String = engine.resolve_string(params[1])
 	engine.vars.set_string(target, engine.vars.array_to_string(array_name))
 	return true
 
 
+## ScriptParser reads the JSON text from the string variable named by param[1].
 func action_from_string(params: Array, _events: Dictionary) -> bool:
 	if params.size() < 2:
 		return false
 	var array_name: String = engine.resolve_string(params[0])
-	var source: String = engine.resolve_string(params[1])
-	return engine.vars.array_from_string(array_name, source)
+	var variable_name: String = engine.resolve_string(params[1])
+	return engine.vars.array_from_string(array_name,
+			engine.vars.get_string(variable_name))
 
 
 ## --- value readers ----------------------------------------------------------
 
+## The TBArray readers run the stored text through the parser (`#$?` prefixes
+## and literals), so the typed getters behave like parseInt/parseFloat/
+## parseBool and string reads resolve "$name" and replacements.
+func _stored(value) -> String:
+	return TilBuciUtil.to_string_safe(value, "")
+
+
 func _assign(kind: String, target: String, value: String) -> void:
 	match kind:
 		"int":
-			engine.vars.set_int(target, TilBuciUtil.to_int(value, 0))
+			engine.vars.set_int(target, engine.resolve_int(value))
 		"float":
-			engine.vars.set_float(target, TilBuciUtil.to_float(value, 0.0))
+			engine.vars.set_float(target, engine.resolve_float(value))
 		"bool":
-			engine.vars.set_bool(target, TilBuciUtil.to_bool(value, false))
+			engine.vars.set_bool(target, engine.resolve_bool(value))
 		_:
-			engine.vars.set_string(target, value)
+			engine.vars.set_string(target, engine.parse_text(value))
 
 
 func _read(params: Array, kind: String, mode: String) -> bool:

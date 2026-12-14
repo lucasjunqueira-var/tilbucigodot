@@ -99,6 +99,10 @@ const TARGET_REPEAT_INTERVAL := 0.07
 var repository: TilBuciMovieRepository
 var movie: TilBuciMovie
 var scene: TilBuciScene
+## Scene ids loaded before the current one (Haxe GlobalPlayer.history).
+## goto_scene() records the scene being left; scene.historyback pops the last
+## entry. clear() (called by load_movie) resets the list.
+var scene_history: Array[String] = []
 var current_keyframe: int = 0
 var playing: bool = true
 var launch_params: Dictionary = {}
@@ -517,6 +521,10 @@ func load_movie(loaded: TilBuciMovie) -> bool:
 	engine.clear_all_timers()
 	engine.vars.clear_all()
 	engine.snippets.clear()
+	# Haxe loadMovie calls parser.clearStringFile() and starts from the new
+	# movie data (text globals), so both dictionaries belong to the old movie.
+	engine.loaded_strings.clear()
+	engine.text_globals.clear()
 	_layout_viewport()
 	movie_loaded.emit(movie.id)
 	if movie.start_scene.is_empty() or not movie.has_scene(movie.start_scene):
@@ -530,7 +538,7 @@ func load_movie(loaded: TilBuciMovie) -> bool:
 	return true
 
 
-func goto_scene(scene_id: String) -> bool:
+func goto_scene(scene_id: String, record_history: bool = true) -> bool:
 	if _moving:
 		TilBuciLog.warning("surface", "Reentrant scene change ignored", {"scene": scene_id})
 		return false
@@ -542,6 +550,8 @@ func goto_scene(scene_id: String) -> bool:
 		_fail("scene_not_found:" + scene_id)
 		return false
 	_moving = true
+	if record_history and scene != null:
+		scene_history.append(scene.id)
 	_stop_keyframe_timer()
 	# Haxe SceneData.load calls contraptions.removeContraptions(), which hides
 	# the decision flow, the menus and any instance zoom on every scene load.
@@ -743,6 +753,7 @@ func clear() -> void:
 	_reset_dialogue()
 	scene = null
 	movie = null
+	scene_history.clear()
 	current_keyframe = 0
 	_moving = false
 	playing = true

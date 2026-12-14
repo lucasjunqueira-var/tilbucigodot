@@ -13,6 +13,9 @@ extends RefCounted
 
 const DEFAULT_ROOT := "user://tilbuci/data"
 const STATE_FILE := "state.json"
+const STATES_FILE := "states.json"
+const QUICK_STATE_FILE := "quick_state.json"
+const MAX_STATES := 3
 const RUNTIME_FORMAT := "tilbuci-vars"
 
 
@@ -31,17 +34,89 @@ func load_values(movie_id: String, save_name: String) -> Array:
 	return TilBuciUtil.to_array(data.get("values", []))
 
 
+## Saves a named state in the local state list. The list keeps the newest
+## MAX_STATES entries (the remote player keeps up to three states per movie),
+## with the newest first, and returns the stored record ({} on failure).
+func save_named_state(movie_id: String, values: Array, scene_id: String,
+		keyframe: int, about: String) -> Dictionary:
+	if movie_id.is_empty():
+		return {}
+	_state_serial += 1
+	var record := {
+		"id": "state_%d_%d" % [int(Time.get_unix_time_from_system() * 1000.0), _state_serial],
+		"about": about,
+		"date": Time.get_datetime_string_from_system(false, true),
+		"values": values,
+		"scene": scene_id,
+		"keyframe": keyframe,
+	}
+	var states: Array = list_states(movie_id)
+	states.push_front(record)
+	if states.size() > MAX_STATES:
+		states = states.slice(0, MAX_STATES)
+	if not _write_json(movie_dir(movie_id).path_join(STATES_FILE), {"states": states}):
+		return {}
+	return record
+
+
+## Legacy single-state entry point (data.savestatelocal/data.savestate);
+## stores the state in the local state list like the remote player does.
 func save_state(movie_id: String, values: Array, scene_id: String, keyframe: int) -> bool:
-	var path := movie_dir(movie_id).path_join(STATE_FILE)
-	return _write_json(path, {
+	return not save_named_state(movie_id, values, scene_id, keyframe, "").is_empty()
+
+
+## Lists the saved states, newest first.
+func list_states(movie_id: String) -> Array:
+	if movie_id.is_empty():
+		return []
+	var data := _read_json(movie_dir(movie_id).path_join(STATES_FILE))
+	var raw := TilBuciUtil.to_array(data.get("states", []))
+	var states: Array = []
+	for entry in raw:
+		if entry is Dictionary:
+			states.append(entry)
+	return states
+
+
+## Loads a state by id; an empty id returns the newest state. Falls back to
+## the legacy state.json file when no state list exists yet.
+func load_named_state(movie_id: String, state_id: String = "") -> Dictionary:
+	if movie_id.is_empty():
+		return {}
+	var states: Array = list_states(movie_id)
+	if state_id.is_empty():
+		if not states.is_empty() and states[0] is Dictionary:
+			return states[0]
+		return _read_json(movie_dir(movie_id).path_join(STATE_FILE))
+	for entry in states:
+		if entry is Dictionary and TilBuciUtil.to_string_safe(entry.get("id", ""), "") == state_id:
+			return entry
+	return {}
+
+
+func load_state(movie_id: String) -> Dictionary:
+	return load_named_state(movie_id, "")
+
+
+## Saves the quick state; a new quick state overrides the previous one.
+func save_quick_state(movie_id: String, values: Array, scene_id: String,
+		keyframe: int, about: String) -> bool:
+	if movie_id.is_empty():
+		return false
+	return _write_json(movie_dir(movie_id).path_join(QUICK_STATE_FILE), {
+		"id": "quick",
+		"about": about,
+		"date": Time.get_datetime_string_from_system(false, true),
 		"values": values,
 		"scene": scene_id,
 		"keyframe": keyframe,
 	})
 
 
-func load_state(movie_id: String) -> Dictionary:
-	return _read_json(movie_dir(movie_id).path_join(STATE_FILE))
+func load_quick_state(movie_id: String) -> Dictionary:
+	if movie_id.is_empty():
+		return {}
+	return _read_json(movie_dir(movie_id).path_join(QUICK_STATE_FILE))
 
 
 func save_runtime(movie_id: String, file_name: String, values: Array) -> bool:
@@ -82,6 +157,7 @@ func clear_movie(movie_id: String) -> void:
 
 ## Overridable for tests; defaults to user://tilbuci/data.
 var custom_root: String = ""
+var _state_serial: int = 0
 
 
 func root_path() -> String:

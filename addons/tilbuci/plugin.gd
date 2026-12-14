@@ -13,6 +13,10 @@ extends EditorPlugin
 const MENU_IMPORT := "TilBuci: import movie (.zip)..."
 const MENU_LIST := "TilBuci: list imported movies"
 const MENU_VALIDATE := "TilBuci: validate imported movies"
+## Maximum number of report lines shown in a dialog. The full report is always
+## printed to the Output panel, so a long validation never grows the window past
+## the screen limits.
+const MAX_DIALOG_LINES := 16
 const Importer := preload("res://addons/tilbuci/import/movie_importer.gd")
 const ImportFlow := preload("res://addons/tilbuci/import/import_flow.gd")
 
@@ -52,6 +56,10 @@ func _plugin_version() -> String:
 ## --- dialogs ----------------------------------------------------------------
 
 func _ensure_dialogs() -> void:
+	var screen := DisplayServer.screen_get_size()
+	var max_dialog := Vector2i(
+			maxi(560, int(screen.x * 0.8)),
+			maxi(320, int(screen.y * 0.8)))
 	if _dialog == null or not is_instance_valid(_dialog):
 		_dialog = EditorFileDialog.new()
 		_dialog.access = EditorFileDialog.ACCESS_FILESYSTEM
@@ -64,13 +72,15 @@ func _ensure_dialogs() -> void:
 		_report = AcceptDialog.new()
 		_report.title = "TilBuci"
 		_report.dialog_autowrap = true
-		_report.min_size = Vector2i(680, 380)
+		_report.min_size = Vector2i(560, 320)
+		_report.max_size = max_dialog
 		add_child(_report)
 	if _confirm == null or not is_instance_valid(_confirm):
 		_confirm = ConfirmationDialog.new()
 		_confirm.title = "TilBuci: movie with warnings"
 		_confirm.dialog_autowrap = true
-		_confirm.min_size = Vector2i(680, 380)
+		_confirm.min_size = Vector2i(560, 320)
+		_confirm.max_size = max_dialog
 		_confirm.confirmed.connect(_on_warning_accepted)
 		_confirm.canceled.connect(_on_warning_rejected)
 		add_child(_confirm)
@@ -113,11 +123,9 @@ func _on_list_requested() -> void:
 		lines.append("No imported movies.")
 	for movie in movies:
 		lines.append("%s -> %s" % [movie.get("movie_id", "?"), movie.get("movie_dir", "?")])
-	for line in lines:
-		print("TilBuci: ", line)
 	_ensure_dialogs()
 	_report.title = "TilBuci: imported movies"
-	_report.dialog_text = "\n".join(lines)
+	_report.dialog_text = _capped_text(lines)
 	_report.popup_centered_ratio(0.5)
 
 
@@ -132,12 +140,10 @@ func _on_validate_requested() -> void:
 		lines.append("=== %s (%s) ===" % [movie.get("movie_id", "?"), result.get("profile", "?")])
 		for line in result.get("lines", PackedStringArray()):
 			lines.append("  " + String(line))
-	for line in lines:
-		print("TilBuci: ", line)
 	_ensure_dialogs()
 	_report.title = "TilBuci: profile validation"
-	_report.dialog_text = "\n".join(lines)
-	_report.popup_centered_ratio(0.7)
+	_report.dialog_text = _capped_text(lines)
+	_report.popup_centered_ratio(0.6)
 
 
 ## --- warnings confirmation --------------------------------------------------
@@ -183,4 +189,17 @@ func _lines_text(result: Dictionary) -> String:
 	var lines: PackedStringArray = result.get("lines", PackedStringArray())
 	if lines.is_empty():
 		return "(no occurrences)"
-	return "\n".join(lines)
+	return _capped_text(lines)
+
+
+## Prints every line to the Output panel and returns a short version for the
+## dialog, so a movie with hundreds of occurrences cannot grow the window past
+## the screen limits.
+func _capped_text(lines: PackedStringArray) -> String:
+	for line in lines:
+		print("TilBuci: ", line)
+	if lines.size() <= MAX_DIALOG_LINES:
+		return "\n".join(lines)
+	var shown := lines.slice(0, MAX_DIALOG_LINES)
+	var suffix := "\n... and %d more lines. The full report is in the Output panel."
+	return "\n".join(shown) + suffix % (lines.size() - MAX_DIALOG_LINES)

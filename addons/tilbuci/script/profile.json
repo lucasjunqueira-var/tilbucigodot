@@ -26,13 +26,6 @@
         "runtime.ifbrowser",
         "input.login",
         "input.email",
-        "data.save",
-        "data.load",
-        "data.liststates",
-        "data.savestate",
-        "data.loadstate",
-        "data.savequickstate",
-        "data.loadquickstate",
         "data.event",
         "data.eventclear",
         "call.process",
@@ -85,9 +78,19 @@
       ]
     },
     "godot-extended": {
-      "description": "Profile with the optional features enabled.",
-      "blocked_prefixes": ["showtime.", "elearning.", "share."],
-      "blocked_actions": [
+      "description": "Profile with the optional features enabled. Unsupported actions are reported as warnings and ignored at runtime instead of blocking the import.",
+      "blocked_prefixes": [],
+      "blocked_actions": [],
+      "ignored_prefixes": ["showtime.", "elearning.", "share."],
+      "noop_actions": [
+        "system.quit",
+        "system.pwainstall",
+        "runtime.install",
+        "runtime.startkiosk",
+        "runtime.endkiosk"
+      ],
+      "ignored_actions": [
+        "analytics.event",
         "system.getqr",
         "system.closeqr",
         "system.openembed",
@@ -109,13 +112,6 @@
         "runtime.ifbrowser",
         "input.login",
         "input.email",
-        "data.save",
-        "data.load",
-        "data.liststates",
-        "data.savestate",
-        "data.loadstate",
-        "data.savequickstate",
-        "data.loadquickstate",
         "data.event",
         "data.eventclear",
         "call.process",
@@ -124,16 +120,6 @@
         "overlay.show",
         "css.set",
         "css.clear"
-      ],
-      "noop_actions": [
-        "system.quit",
-        "system.pwainstall",
-        "runtime.install",
-        "runtime.startkiosk",
-        "runtime.endkiosk"
-      ],
-      "ignored_actions": [
-        "analytics.event"
       ],
       "extended_actions": []
     }
@@ -167,13 +153,6 @@
     "system.sendevent": "sends events to a server",
     "input.login": "requires TilBuci server authentication",
     "input.email": "requires server-side domain validation",
-    "data.save": "requires an authenticated user and a web service",
-    "data.load": "requires an authenticated user and a web service",
-    "data.liststates": "requires an authenticated user and a web service",
-    "data.savestate": "requires an authenticated user and a web service",
-    "data.loadstate": "requires an authenticated user and a web service",
-    "data.savequickstate": "requires an authenticated user and a web service",
-    "data.loadquickstate": "requires an authenticated user and a web service",
     "data.event": "sends events to a server",
     "data.eventclear": "sends events to a server",
     "call.process": "ServerCall plug-in, specific to the web",

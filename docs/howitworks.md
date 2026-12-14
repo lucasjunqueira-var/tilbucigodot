@@ -377,7 +377,8 @@ in its startup log line.
 ```text
 profiles.godot-core      blocked_actions, blocked_prefixes, noop_actions,
                          extended_actions, ignored_actions
-profiles.godot-extended  same sections that apply to the optional profile
+profiles.godot-extended  empty blocked lists; the platform-specific actions are
+                         in ignored_actions/ignored_prefixes (warnings)
 media                    accepted formats per kind
 reasons / prefix_reasons human-readable explanation per action or prefix
 ```
@@ -386,6 +387,10 @@ reasons / prefix_reasons human-readable explanation per action or prefix
 `is_noop()`, `is_ignored()`, `reason()` and `media_formats()`. `godot-core` also
 blocks everything listed as extended, so a movie validated for the extended profile
 is reported when the project uses the core one.
+
+`godot-extended` has empty blocked lists: actions the host cannot run are reported
+as warnings (and the runtime skips them), so the movie can be imported after the
+confirmation dialog. Unsupported media formats still block both profiles.
 
 ### 10.1 Media policy (no transcoding)
 

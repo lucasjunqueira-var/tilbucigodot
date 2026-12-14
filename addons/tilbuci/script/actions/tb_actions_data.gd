@@ -16,10 +16,17 @@ func _init(engine_ref) -> void:
 
 func register() -> void:
 	var map := {
+		"data.save": "action_save",
 		"data.savelocal": "action_save_local",
+		"data.load": "action_load",
 		"data.loadlocal": "action_load_local",
+		"data.savestate": "action_save_state",
 		"data.savestatelocal": "action_save_state_local",
+		"data.loadstate": "action_load_state",
 		"data.loadstatelocal": "action_load_state_local",
+		"data.liststates": "action_list_states",
+		"data.savequickstate": "action_save_quick_state",
+		"data.loadquickstate": "action_load_quick_state",
 		"runtime.savedata": "action_runtime_save",
 		"runtime.loaddata": "action_runtime_load",
 		"runtime.ifdataexist": "action_runtime_if_exists",
@@ -35,9 +42,21 @@ func register() -> void:
 		engine.handlers[action_name] = Callable(self, String(map[action_name]))
 
 
-## --- data.*local ------------------------------------------------------------
+## --- data.* -----------------------------------------------------------------
+##
+## The remote actions (data.save/load/savestate/loadstate/liststates and the
+## quick state pair) are simulated entirely with the local store: remote and
+## local counterparts share the same implementation and data location.
+
+func action_save(params: Array, events: Dictionary) -> bool:
+	return _save_values(params, events, "data.save")
+
 
 func action_save_local(params: Array, events: Dictionary) -> bool:
+	return _save_values(params, events, "data.savelocal")
+
+
+func _save_values(params: Array, events: Dictionary, label: String) -> bool:
 	if params.size() < 2:
 		engine.run_event(events, "error")
 		return false
@@ -48,12 +67,20 @@ func action_save_local(params: Array, events: Dictionary) -> bool:
 		return false
 	var save_name: String = engine.resolve_string(params[0])
 	var ok: bool = engine.local.save_values(movie_id, save_name, values)
-	TilBuciLog.info("data", "data.savelocal", {"name": save_name, "values": values.size(), "ok": ok})
+	TilBuciLog.info("data", label, {"name": save_name, "values": values.size(), "ok": ok})
 	engine.run_event(events, "success" if ok else "error")
 	return ok
 
 
+func action_load(params: Array, events: Dictionary) -> bool:
+	return _load_values(params, events, "data.load")
+
+
 func action_load_local(params: Array, events: Dictionary) -> bool:
+	return _load_values(params, events, "data.loadlocal")
+
+
+func _load_values(params: Array, events: Dictionary, label: String) -> bool:
 	if params.is_empty():
 		engine.run_event(events, "error")
 		return false
@@ -61,51 +88,142 @@ func action_load_local(params: Array, events: Dictionary) -> bool:
 	var save_name: String = engine.resolve_string(params[0])
 	var values: Array = engine.local.load_values(movie_id, save_name)
 	if movie_id.is_empty() or values.is_empty():
-		TilBuciLog.warning("data", "data.loadlocal without data", {"name": save_name})
+		TilBuciLog.warning("data", label + " without data", {"name": save_name})
 		engine.run_event(events, "error")
 		return false
 	var applied: int = engine.vars.apply_values(values)
-	TilBuciLog.info("data", "data.loadlocal", {"name": save_name, "values": applied})
+	TilBuciLog.info("data", label, {"name": save_name, "values": applied})
 	engine.run_event(events, "success")
 	return true
 
 
-func action_save_state_local(_params: Array, events: Dictionary) -> bool:
+func action_save_state(params: Array, events: Dictionary) -> bool:
+	return _save_state(params, events, "data.savestate")
+
+
+func action_save_state_local(params: Array, events: Dictionary) -> bool:
+	return _save_state(params, events, "data.savestatelocal")
+
+
+func _save_state(params: Array, events: Dictionary, label: String) -> bool:
 	var movie_id := _movie_id()
 	var scene_id := ""
 	var keyframe := 0
 	if engine.surface != null and engine.surface.scene != null:
 		scene_id = engine.surface.scene.id
 		keyframe = engine.surface.current_keyframe
+	var about := ""
+	if not params.is_empty():
+		about = engine.resolve_string(params[0])
 	var values: Array = engine.vars.snapshot_values()
-	var ok: bool = not movie_id.is_empty() and engine.local.save_state(
-			movie_id, values, scene_id, keyframe)
-	TilBuciLog.info("data", "data.savestatelocal", {
+	var record: Dictionary = {}
+	if not movie_id.is_empty():
+		record = engine.local.save_named_state(movie_id, values, scene_id, keyframe, about)
+	var ok: bool = not record.is_empty()
+	TilBuciLog.info("data", label, {
 		"scene": scene_id,
 		"keyframe": keyframe,
 		"values": values.size(),
+		"about": about,
 		"ok": ok,
 	})
 	engine.run_event(events, "success" if ok else "error")
 	return ok
 
 
+func action_load_state(params: Array, events: Dictionary) -> bool:
+	if params.is_empty():
+		engine.run_event(events, "error")
+		return false
+	var movie_id := _movie_id()
+	var state_id: String = engine.resolve_string(params[0])
+	if movie_id.is_empty() or state_id.is_empty():
+		engine.run_event(events, "error")
+		return false
+	var state: Dictionary = engine.local.load_named_state(movie_id, state_id)
+	if state.is_empty():
+		TilBuciLog.warning("data", "data.loadstate without a matching state", {
+			"id": state_id,
+			"movie": movie_id,
+		})
+		engine.run_event(events, "error")
+		return false
+	return _apply_state(state, events, "data.loadstate")
+
+
 func action_load_state_local(_params: Array, events: Dictionary) -> bool:
 	var movie_id := _movie_id()
 	var state: Dictionary = engine.local.load_state(movie_id)
-	var values := TilBuciUtil.to_array(state.get("values", []))
-	if movie_id.is_empty() or values.is_empty():
+	if movie_id.is_empty() or state.is_empty():
 		TilBuciLog.warning("data", "data.loadstatelocal without a saved state", {"movie": movie_id})
 		engine.run_event(events, "error")
 		return false
-	engine.vars.apply_values(values)
+	return _apply_state(state, events, "data.loadstatelocal")
+
+
+## Simulates the remote state selection window: the native runtime has no
+## fixed selection UI, so it loads the newest saved state (first entry of the
+## local list, as if selected in the web player's list).
+func action_list_states(_params: Array, events: Dictionary) -> bool:
+	var movie_id := _movie_id()
+	var states: Array = engine.local.list_states(movie_id) if not movie_id.is_empty() else []
+	if states.is_empty():
+		TilBuciLog.warning("data", "data.liststates without saved states", {"movie": movie_id})
+		engine.run_event(events, "error")
+		return false
+	var chosen: Dictionary = {}
+	if states[0] is Dictionary:
+		chosen = states[0]
+	if chosen.is_empty():
+		engine.run_event(events, "error")
+		return false
+	return _apply_state(chosen, events, "data.liststates")
+
+
+func action_save_quick_state(params: Array, events: Dictionary) -> bool:
+	var movie_id := _movie_id()
+	var scene_id := ""
+	var keyframe := 0
+	if engine.surface != null and engine.surface.scene != null:
+		scene_id = engine.surface.scene.id
+		keyframe = engine.surface.current_keyframe
+	var about := ""
+	if not params.is_empty():
+		about = engine.resolve_string(params[0])
+	var values: Array = engine.vars.snapshot_values()
+	var ok: bool = not movie_id.is_empty() and engine.local.save_quick_state(
+			movie_id, values, scene_id, keyframe, about)
+	TilBuciLog.info("data", "data.savequickstate", {
+		"scene": scene_id,
+		"keyframe": keyframe,
+		"values": values.size(),
+		"about": about,
+		"ok": ok,
+	})
+	engine.run_event(events, "success" if ok else "error")
+	return ok
+
+
+func action_load_quick_state(_params: Array, events: Dictionary) -> bool:
+	var movie_id := _movie_id()
+	var state: Dictionary = engine.local.load_quick_state(movie_id)
+	if movie_id.is_empty() or state.is_empty():
+		TilBuciLog.warning("data", "data.loadquickstate without a quick state", {"movie": movie_id})
+		engine.run_event(events, "error")
+		return false
+	return _apply_state(state, events, "data.loadquickstate")
+
+
+func _apply_state(state: Dictionary, events: Dictionary, label: String) -> bool:
+	var values := TilBuciUtil.to_array(state.get("values", []))
+	var applied: int = engine.vars.apply_values(values)
 	var scene_id := TilBuciUtil.to_string_safe(state.get("scene", ""), "")
 	if not scene_id.is_empty() and engine.surface != null:
 		engine.surface.goto_scene(scene_id)
 		var keyframe := TilBuciUtil.to_int(state.get("keyframe", 0), 0)
 		if keyframe > 0:
 			engine.surface.load_keyframe(keyframe, false)
-	TilBuciLog.info("data", "data.loadstatelocal", {"scene": scene_id, "values": values.size()})
+	TilBuciLog.info("data", label, {"scene": scene_id, "values": applied})
 	engine.run_event(events, "success")
 	return true
 

@@ -78,6 +78,12 @@ func register() -> void:
 		"if.stringcontains": "action_if_string_contains",
 		"if.stringstartswith": "action_if_string_starts_with",
 		"if.stringendswith": "action_if_string_ends_with",
+		"string.switch": "action_string_switch",
+		"string.switchcase": "action_string_switch_case",
+		"string.switchdefault": "action_string_switch_default",
+		"int.switch": "action_int_switch",
+		"int.switchcase": "action_int_switch_case",
+		"int.switchdefault": "action_int_switch_default",
 	}
 	for action_name in map:
 		engine.handlers[action_name] = Callable(self, String(map[action_name]))
@@ -92,7 +98,7 @@ func action_bool_set(params: Array, _events: Dictionary) -> bool:
 
 
 func action_bool_set_inverse(params: Array, _events: Dictionary) -> bool:
-	if params.size() < 2:
+	if params.is_empty():
 		return false
 	var variable_name: String = engine.resolve_string(params[0])
 	return engine.vars.set_bool(variable_name, not engine.vars.get_bool(variable_name))
@@ -417,13 +423,33 @@ func action_string_clear_all(_params: Array, _events: Dictionary) -> bool:
 	return engine.vars.clear_all_strings()
 
 
+## Mirrors ScriptParser.concatString(): "#name" resolves an int and then a
+## float, "?name" resolves a boolean, "$name" resolves a string and any other
+## text is kept after the replace.setstring substitutions.
+func _concat_value(value) -> String:
+	var text := TilBuciUtil.to_string_safe(value, "")
+	if text.begins_with("#") and text.length() > 1:
+		var key := text.substr(1)
+		if engine.vars.has_int(key):
+			return str(engine.vars.get_int(key))
+		if engine.vars.has_float(key):
+			return str(engine.vars.get_float(key))
+		return engine.resolve_string(text)
+	if text.begins_with("?") and text.length() > 1:
+		var key := text.substr(1)
+		if engine.vars.has_bool(key):
+			return "true" if engine.vars.get_bool(key) else "false"
+		return engine.resolve_string(text)
+	return engine.resolve_string(text)
+
+
 func action_string_concat(params: Array, _events: Dictionary) -> bool:
 	if params.size() < 3:
 		return false
 	var target: String = engine.resolve_string(params[0])
 	var parts := PackedStringArray()
 	for index in range(1, params.size()):
-		parts.append(engine.resolve_string(params[index]))
+		parts.append(_concat_value(params[index]))
 	engine.vars.set_string(target, "".join(parts))
 	return true
 
@@ -490,3 +516,78 @@ func action_if_string_set(params: Array, events: Dictionary) -> bool:
 	if engine.vars.has_string(engine.resolve_string(params[0])):
 		return engine.run_event(events, "then")
 	return engine.run_event(events, "else")
+
+
+## --- switch ------------------------------------------------------------------
+
+## Godot "match"-style switch: runs the "then" of the first switchcase whose
+## value matches param[0] and, when no case matches, the "then" of the
+## switchdefault entry. Only the switchcase/switchdefault pair of the same type
+## is accepted inside "case"; unknown entries are ignored, like in ScriptParser.
+func action_string_switch(params: Array, events: Dictionary) -> bool:
+	if params.is_empty() or not events.has("case"):
+		return false
+	var value: String = engine.resolve_string(params[0])
+	return _run_switch(events.get("case", []), "string", func(case_value) -> bool:
+		return value == engine.resolve_string(case_value))
+
+
+func action_int_switch(params: Array, events: Dictionary) -> bool:
+	if params.is_empty() or not events.has("case"):
+		return false
+	var value: int = engine.resolve_int(params[0])
+	return _run_switch(events.get("case", []), "int", func(case_value) -> bool:
+		return value == engine.resolve_int(case_value))
+
+
+## Standalone switchcase/switchdefault are only valid inside a switch "case"
+## list, exactly like ScriptParser, and return false elsewhere.
+func action_string_switch_case(_params: Array, _events: Dictionary) -> bool:
+	return false
+
+
+func action_string_switch_default(_params: Array, _events: Dictionary) -> bool:
+	return false
+
+
+func action_int_switch_case(_params: Array, _events: Dictionary) -> bool:
+	return false
+
+
+func action_int_switch_default(_params: Array, _events: Dictionary) -> bool:
+	return false
+
+
+func _run_switch(cases, kind: String, compare: Callable) -> bool:
+	if not (cases is Array):
+		return false
+	var default_actions = null
+	var default_found := false
+	var matched := false
+	for entry in cases:
+		if not (entry is Dictionary):
+			continue
+		var case_action: Dictionary = entry
+		if not case_action.has("then"):
+			continue
+		var action_name := TilBuciUtil.to_string_safe(case_action.get("ac", ""), "")
+		var case_params: Array = TilBuciUtil.to_array(case_action.get("param", []))
+		match action_name:
+			"string.switchcase", "int.switchcase":
+				if not action_name.begins_with(kind + "."):
+					continue
+				if matched or case_params.is_empty():
+					continue
+				if bool(compare.call(case_params[0])):
+					matched = true
+					engine.run(case_action["then"], true)
+			"string.switchdefault", "int.switchdefault":
+				if not action_name.begins_with(kind + "."):
+					continue
+				default_actions = case_action["then"]
+				default_found = true
+			_:
+				continue
+	if not matched and default_found:
+		engine.run(default_actions, true)
+	return true

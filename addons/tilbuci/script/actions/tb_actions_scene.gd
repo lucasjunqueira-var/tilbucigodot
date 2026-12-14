@@ -25,6 +25,7 @@ func register() -> void:
 		"scene.pause": "action_pause",
 		"scene.playpause": "action_play_pause",
 		"scene.navigate": "action_navigate",
+		"scene.historyback": "action_history_back",
 		"movie.load": "action_movie_load",
 		"animation.method": "action_animation_method",
 		"system.setkftime": "action_set_keyframe_time",
@@ -125,6 +126,16 @@ func action_navigate(params: Array, _events: Dictionary) -> bool:
 		TilBuciLog.info("script", "Navigation without a destination", {"direction": direction})
 		return false
 	return engine.surface.goto_scene(target)
+
+
+## Haxe ScriptParser: pops the last scene from the history and loads it without
+## recording the scene being left (preventHistory).
+func action_history_back(_params: Array, _events: Dictionary) -> bool:
+	var surface = engine.surface
+	if surface == null or surface.scene_history.is_empty():
+		return false
+	var target: String = surface.scene_history.pop_back()
+	return surface.goto_scene(target, false)
 
 
 func action_reset(_params: Array, _events: Dictionary) -> bool:

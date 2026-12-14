@@ -36,8 +36,6 @@ const BLOCKED_ACTIONS := [
 	"system.ifdesktop", "system.ifmobile", "system.ifpublish", "system.ifplayer",
 	"system.logout", "system.visitoringroup", "system.sendevent",
 	"runtime.ifbrowser", "input.login", "input.email",
-	"data.save", "data.load", "data.liststates", "data.savestate",
-	"data.loadstate", "data.savequickstate", "data.loadquickstate",
 	"data.event", "data.eventclear",
 	"call.process", "call.sdprocess", "call.url",
 	"overlay.show",

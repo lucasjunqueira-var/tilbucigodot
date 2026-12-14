@@ -81,8 +81,18 @@ static func ignored_actions(profile_name: String = DEFAULT_PROFILE) -> Array:
 	return section(profile_name, "ignored_actions")
 
 
+## Prefixes whose actions are reported but not blocking (web-only features).
+static func ignored_prefixes(profile_name: String = DEFAULT_PROFILE) -> Array:
+	return section(profile_name, "ignored_prefixes")
+
+
 static func is_ignored(action_name: String, profile_name: String = DEFAULT_PROFILE) -> bool:
-	return action_name in ignored_actions(profile_name)
+	if action_name in ignored_actions(profile_name):
+		return true
+	for prefix in ignored_prefixes(profile_name):
+		if action_name.begins_with(String(prefix)):
+			return true
+	return false
 
 
 static func media_formats(kind: String) -> Array:

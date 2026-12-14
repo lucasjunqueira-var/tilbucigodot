@@ -125,14 +125,18 @@ func has_array(array_name: String) -> bool:
 	return _arrays.has(array_name)
 
 
+## Mirrors TBArray: a fresh array starts with the cursor at -1; current() and
+## next()/previous() normalise it when the array is not empty.
 func create_array(array_name: String) -> bool:
 	if _arrays.has(array_name):
 		return true
-	_arrays[array_name] = {"values": [] as Array, "index": 0}
+	_arrays[array_name] = {"values": [] as Array, "index": -1}
 	return true
 
 
 func remove_array(array_name: String) -> bool:
+	if not _arrays.has(array_name):
+		return false
 	_arrays.erase(array_name)
 	return true
 
@@ -141,7 +145,7 @@ func set_array_values(array_name: String, values: Array) -> bool:
 	var clean: Array = []
 	for value in values:
 		clean.append(str(value))
-	_arrays[array_name] = {"values": clean, "index": 0}
+	_arrays[array_name] = {"values": clean, "index": 0 if not clean.is_empty() else -1}
 	return true
 
 
@@ -167,6 +171,9 @@ func array_push(array_name: String, value: String) -> bool:
 
 
 func array_set(array_name: String, position: int, value: String) -> bool:
+	# TBArray.set ignores negative positions instead of indexing from the end.
+	if position < 0:
+		return true
 	create_array(array_name)
 	var slot: Dictionary = _arrays[array_name]
 	var values: Array = slot.get("values", [])
@@ -186,19 +193,20 @@ func array_get(array_name: String, position: int) -> String:
 
 
 func array_clear(array_name: String) -> bool:
-	if _arrays.has(array_name):
-		var slot: Dictionary = _arrays[array_name]
-		slot["values"] = [] as Array
-		slot["index"] = 0
-		_arrays[array_name] = slot
+	if not _arrays.has(array_name):
+		return false
+	var slot: Dictionary = _arrays[array_name]
+	slot["values"] = [] as Array
+	slot["index"] = -1
+	_arrays[array_name] = slot
 	return true
 
 
 func array_index(array_name: String) -> int:
 	if not _arrays.has(array_name):
-		return 0
+		return -1
 	var slot: Dictionary = _arrays[array_name]
-	return int(slot.get("index", 0))
+	return int(slot.get("index", -1))
 
 
 func array_set_index(array_name: String, position: int) -> bool:
@@ -206,25 +214,44 @@ func array_set_index(array_name: String, position: int) -> bool:
 	var slot: Dictionary = _arrays[array_name]
 	var values: Array = slot.get("values", [])
 	if values.is_empty():
-		slot["index"] = 0
+		slot["index"] = -1
 	else:
 		slot["index"] = clampi(position, 0, values.size() - 1)
 	_arrays[array_name] = slot
 	return true
 
 
+## TBArray.current(): a -1 cursor becomes 0 when the array has values.
 func array_current(array_name: String) -> String:
-	return array_get(array_name, array_index(array_name))
+	if not _arrays.has(array_name):
+		return ""
+	var slot: Dictionary = _arrays[array_name]
+	var values: Array = slot.get("values", [])
+	var index := int(slot.get("index", -1))
+	if index < 0 and not values.is_empty():
+		index = 0
+		slot["index"] = 0
+		_arrays[array_name] = slot
+	if index < 0 or index >= values.size():
+		return ""
+	return String(values[index])
 
 
-## Moves the cursor and returns the new value, wrapping at both ends.
+## Moves the cursor by one position with the TBArray wrap rules: the first next
+## after creation goes from -1 to 0, next past the end goes to 0 and previous
+## before the start goes to the last value.
 func array_move(array_name: String, delta: int) -> String:
 	var values := array_values(array_name)
 	if values.is_empty():
 		return ""
 	var index := array_index(array_name) + delta
-	index = posmod(index, values.size())
-	array_set_index(array_name, index)
+	if index >= values.size():
+		index = 0
+	elif index < 0:
+		index = values.size() - 1
+	var slot: Dictionary = _arrays[array_name]
+	slot["index"] = index
+	_arrays[array_name] = slot
 	return array_get(array_name, index)
 
 
@@ -236,8 +263,10 @@ func array_from_string(array_name: String, text: String) -> bool:
 	var parsed = JSON.parse_string(text)
 	if not (parsed is Array):
 		TilBuciLog.warning("script", "String does not contain a JSON array", {"array": array_name})
+		set_array_values(array_name, [])
 		return false
-	return set_array_values(array_name, parsed)
+	set_array_values(array_name, parsed)
+	return not parsed.is_empty()
 
 
 func clear_all_arrays() -> bool:

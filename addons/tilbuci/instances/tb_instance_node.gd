@@ -779,6 +779,11 @@ func set_text_content(value: String) -> bool:
 	return false
 
 
+## Current paragraph scroll line (0 = top). Used by tests and HUDs.
+func scroll_line() -> int:
+	return _scroll_line
+
+
 ## Scrolls a paragraph by lines: 1 down, -1 up, 0 top, 2 bottom.
 func scroll_text(mode: int) -> bool:
 	if not (payload is RichTextLabel):
@@ -867,20 +872,21 @@ func set_alt_text(value: String) -> void:
 	tooltip_text = value
 
 
-## Seeks the current media (video/audio) to the given position in milliseconds.
-func seek_media(milliseconds: int) -> bool:
-	var seconds := maxf(0.0, float(milliseconds) / 1000.0)
+## Seeks the current media (video/audio) to the given position in seconds,
+## like the Haxe player (instance.seek uses seconds in ActionInfo and seek()).
+func seek_media(seconds: int) -> bool:
+	var target := maxf(0.0, float(seconds))
 	if payload == null:
 		return false
 	if payload is VideoStreamPlayer:
-		(payload as VideoStreamPlayer).stream_position = seconds
+		(payload as VideoStreamPlayer).stream_position = target
 		return true
 	for child in payload.get_children():
 		if child is AudioStreamPlayer:
-			(child as AudioStreamPlayer).seek(seconds)
+			(child as AudioStreamPlayer).seek(target)
 			return true
 		if child is VideoStreamPlayer:
-			(child as VideoStreamPlayer).stream_position = seconds
+			(child as VideoStreamPlayer).stream_position = target
 			return true
 	return false
 
