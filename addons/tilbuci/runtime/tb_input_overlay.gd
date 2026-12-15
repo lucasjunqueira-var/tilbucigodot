@@ -56,6 +56,12 @@ var _dialog_result = null
 var _dialog_on_ok := Callable()
 var _dialog_on_cancel := Callable()
 var _email_regex := RegEx.new()
+var _dialog_panel_style: StyleBoxFlat
+var _theme_panel_color := PANEL_COLOR
+var _theme_header_color := Color(0.0, 0.0, 0.0, 0.0)
+var _theme_header_text := TEXT_COLOR
+var _theme_text_color := TEXT_COLOR
+var _theme_button_color := Color(0.0, 0.0, 0.0, 0.0)
 
 var _inputs: Dictionary = {}
 var _tareas: Dictionary = {}
@@ -103,25 +109,25 @@ func _build_dialog_panel() -> void:
 	_dialog_panel = PanelContainer.new()
 	_dialog_panel.name = "DialogPanel"
 	_dialog_panel.mouse_filter = Control.MOUSE_FILTER_STOP
-	var style := StyleBoxFlat.new()
-	style.bg_color = PANEL_COLOR
-	style.border_width_left = 1
-	style.border_width_right = 1
-	style.border_width_top = 1
-	style.border_width_bottom = 1
-	style.border_color = PANEL_BORDER
-	style.content_margin_left = 14.0
-	style.content_margin_right = 14.0
-	style.content_margin_top = 10.0
-	style.content_margin_bottom = 10.0
-	_dialog_panel.add_theme_stylebox_override("panel", style)
+	_dialog_panel_style = StyleBoxFlat.new()
+	_dialog_panel_style.bg_color = _theme_panel_color
+	_dialog_panel_style.border_width_left = 1
+	_dialog_panel_style.border_width_right = 1
+	_dialog_panel_style.border_width_top = 1
+	_dialog_panel_style.border_width_bottom = 1
+	_dialog_panel_style.border_color = PANEL_BORDER
+	_dialog_panel_style.content_margin_left = 14.0
+	_dialog_panel_style.content_margin_right = 14.0
+	_dialog_panel_style.content_margin_top = 10.0
+	_dialog_panel_style.content_margin_bottom = 10.0
+	_dialog_panel.add_theme_stylebox_override("panel", _dialog_panel_style)
 	_dialog_root.add_child(_dialog_panel)
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", 8)
 	_dialog_panel.add_child(column)
 	_dialog_header = Label.new()
 	_dialog_header.add_theme_font_size_override("font_size", FONT_SIZE_TITLE)
-	_dialog_header.add_theme_color_override("font_color", TEXT_COLOR)
+	_dialog_header.add_theme_color_override("font_color", _theme_header_text)
 	column.add_child(_dialog_header)
 	_dialog_body = VBoxContainer.new()
 	_dialog_body.add_theme_constant_override("separation", 6)
@@ -139,6 +145,7 @@ func _build_dialog_panel() -> void:
 		"OK", DIALOG_BUTTON_WIDTH, DIALOG_BUTTON_HEIGHT)
 	_dialog_ok_button.pressed.connect(_on_ok_pressed)
 	_dialog_buttons.add_child(_dialog_ok_button)
+	_apply_theme()
 
 
 ## --- dialog API (input.message/string/int/float/list/email) -----------------
@@ -151,7 +158,8 @@ func ask_message(title: String, message: String, allow_cancel: bool,
 	_dialog_message_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_dialog_message_label.add_theme_font_size_override(
 		"font_size", FONT_SIZE_MESSAGE)
-	_dialog_message_label.add_theme_color_override("font_color", TEXT_COLOR)
+	_dialog_message_label.add_theme_color_override(
+		"font_color", _theme_text_color)
 	_dialog_message_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_dialog_body.add_child(_dialog_message_label)
 	_show_dialog(_dialog_ok_button)
@@ -211,6 +219,7 @@ func ask_list(title: String, options: Array,
 	_dialog_list_box.select_mode = ItemList.SELECT_SINGLE
 	_dialog_list_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_dialog_list_box.add_theme_font_size_override("font_size", FONT_SIZE_INPUT)
+	_apply_text_color(_dialog_list_box)
 	var height := clampf(float(options.size()) * 40.0 + 8.0, 80.0, 300.0)
 	_dialog_list_box.custom_minimum_size = Vector2(0.0, height)
 	for option in options:
@@ -274,6 +283,10 @@ func dialog_list_box() -> ItemList:
 func dialog_cancel_visible() -> bool:
 	return _dialog_can_cancel and _dialog_cancel_button != null \
 		and _dialog_cancel_button.visible
+
+
+func dialog_panel() -> Control:
+	return _dialog_panel
 
 
 func dialog_domain_count() -> int:
@@ -416,6 +429,7 @@ func add_tarea(input_name: String, px: float, py: float, width: float,
 		area.name = "Tarea_" + clean_name
 		area.wrap_mode = TextEdit.LINE_WRAPPING_BOUNDARY
 		area.add_theme_font_size_override("font_size", FONT_SIZE_INPUT)
+		_apply_text_color(area)
 		area.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		_inline_layer.add_child(area)
 		_tareas[clean_name] = area
@@ -480,6 +494,7 @@ func add_numeric(input_name: String, value: int, minimum: int, maximum: int,
 		_inline_layer.add_child(spin)
 		spin.get_line_edit().add_theme_font_size_override(
 			"font_size", FONT_SIZE_INPUT)
+		_apply_spin_theme(spin)
 		_numerics[clean_name] = spin
 		_apply_numeric_bounds(spin, minimum, maximum, step)
 		spin.value = clampf(float(value), float(minimum), float(maximum))
@@ -547,6 +562,7 @@ func add_toggle(input_name: String, value: bool, px: float, py: float) -> bool:
 		check.name = "Toggle_" + clean_name
 		check.button_pressed = value
 		check.add_theme_font_size_override("font_size", FONT_SIZE_INPUT)
+		_apply_text_color(check)
 		check.custom_minimum_size = TOGGLE_SIZE
 		_inline_layer.add_child(check)
 		_toggles[clean_name] = check
@@ -599,6 +615,176 @@ func invert_toggle(input_name: String) -> bool:
 	return true
 
 
+func dialog_header_label() -> Label:
+	return _dialog_header
+
+
+func dialog_ok_button() -> Button:
+	return _dialog_ok_button
+
+
+## --- movie.theme colors -----------------------------------------------------
+## Mirrors the simple colour entries PlayerTheme/PlayerInput read from
+## movie.json.theme: rootFillColor (panel), headerFillColor/headerTextColor
+## (title bar), textColor (labels and fields) and footerFillColor/themeColor
+## (buttons). Unsupported visual details keep the native Godot defaults.
+
+func set_theme_json(theme_json: String) -> void:
+	_ensure_nodes()
+	_theme_panel_color = PANEL_COLOR
+	_theme_header_color = Color(0.0, 0.0, 0.0, 0.0)
+	_theme_header_text = TEXT_COLOR
+	_theme_text_color = TEXT_COLOR
+	_theme_button_color = Color(0.0, 0.0, 0.0, 0.0)
+	var trimmed := theme_json.strip_edges()
+	if not trimmed.is_empty():
+		var parsed = JSON.parse_string(trimmed)
+		if parsed is Dictionary:
+			var theme: Dictionary = parsed
+			if theme.has("rootFillColor"):
+				_theme_panel_color = _theme_color(
+					theme["rootFillColor"], PANEL_COLOR)
+			if theme.has("headerFillColor"):
+				_theme_header_color = _theme_color(
+					theme["headerFillColor"], _theme_header_color)
+			if theme.has("headerTextColor"):
+				_theme_header_text = _theme_color(
+					theme["headerTextColor"], TEXT_COLOR)
+			if theme.has("textColor"):
+				_theme_text_color = _theme_color(
+					theme["textColor"], TEXT_COLOR)
+			if theme.has("footerFillColor"):
+				_theme_button_color = _theme_color(
+					theme["footerFillColor"], _theme_button_color)
+			elif theme.has("themeColor"):
+				_theme_button_color = _theme_color(
+					theme["themeColor"], _theme_button_color)
+	_apply_theme()
+
+
+func theme_panel_color() -> Color:
+	return _theme_panel_color
+
+
+func theme_header_color() -> Color:
+	return _theme_header_color
+
+
+func theme_header_text_color() -> Color:
+	return _theme_header_text
+
+
+func theme_text_color() -> Color:
+	return _theme_text_color
+
+
+func theme_button_color() -> Color:
+	return _theme_button_color
+
+
+func _apply_theme() -> void:
+	if _dialog_panel_style != null:
+		_dialog_panel_style.bg_color = _theme_panel_color
+		if _theme_button_color.a > 0.0:
+			_dialog_panel_style.border_color = _theme_button_color
+		else:
+			_dialog_panel_style.border_color = PANEL_BORDER
+	if _dialog_header != null:
+		_dialog_header.add_theme_color_override(
+			"font_color", _theme_header_text)
+		if _theme_header_color.a > 0.0:
+			var header_style := StyleBoxFlat.new()
+			header_style.bg_color = _theme_header_color
+			header_style.content_margin_left = 10.0
+			header_style.content_margin_right = 10.0
+			header_style.content_margin_top = 4.0
+			header_style.content_margin_bottom = 4.0
+			_dialog_header.add_theme_stylebox_override("normal", header_style)
+		else:
+			_dialog_header.remove_theme_stylebox_override("normal")
+	_apply_button_theme(_dialog_cancel_button)
+	_apply_button_theme(_dialog_ok_button)
+	for button in _dialog_domain_buttons:
+		_apply_button_theme(button)
+	if _dialog_message_label != null:
+		_apply_text_color(_dialog_message_label)
+	if _dialog_text_field != null:
+		_apply_text_color(_dialog_text_field)
+	if _dialog_number_box != null:
+		_apply_spin_theme(_dialog_number_box)
+	if _dialog_list_box != null:
+		_apply_text_color(_dialog_list_box)
+	for node in _inputs.values():
+		_apply_text_color(node as Control)
+	for node in _tareas.values():
+		_apply_text_color(node as Control)
+	for node in _numerics.values():
+		_apply_spin_theme(node as SpinBox)
+	for node in _toggles.values():
+		_apply_text_color(node as Control)
+
+
+func _apply_text_color(control: Control) -> void:
+	if control == null:
+		return
+	control.add_theme_color_override("font_color", _theme_text_color)
+
+
+func _apply_spin_theme(spin: SpinBox) -> void:
+	if spin == null:
+		return
+	spin.add_theme_color_override("font_color", _theme_text_color)
+	var edit := spin.get_line_edit()
+	if edit != null:
+		_apply_text_color(edit)
+
+
+func _apply_button_theme(button: Button) -> void:
+	if button == null:
+		return
+	var text_color := _button_text_color()
+	button.add_theme_color_override("font_color", text_color)
+	button.add_theme_color_override("font_hover_color", text_color)
+	button.add_theme_color_override("font_pressed_color", text_color)
+	if _theme_button_color.a <= 0.0:
+		button.remove_theme_stylebox_override("normal")
+		button.remove_theme_stylebox_override("hover")
+		button.remove_theme_stylebox_override("pressed")
+		button.remove_theme_stylebox_override("focus")
+		return
+	var normal := StyleBoxFlat.new()
+	normal.bg_color = _theme_button_color
+	normal.content_margin_left = 12.0
+	normal.content_margin_right = 12.0
+	normal.content_margin_top = 6.0
+	normal.content_margin_bottom = 6.0
+	var hover := normal.duplicate() as StyleBoxFlat
+	hover.bg_color = _theme_button_color.lightened(0.15)
+	var pressed := normal.duplicate() as StyleBoxFlat
+	pressed.bg_color = _theme_button_color.darkened(0.15)
+	button.add_theme_stylebox_override("normal", normal)
+	button.add_theme_stylebox_override("hover", hover)
+	button.add_theme_stylebox_override("pressed", pressed)
+	button.add_theme_stylebox_override("focus", normal)
+
+
+func _button_text_color() -> Color:
+	if _theme_button_color.a > 0.0:
+		var luminance := 0.299 * _theme_button_color.r \
+			+ 0.587 * _theme_button_color.g \
+			+ 0.114 * _theme_button_color.b
+		if luminance > 0.6:
+			return Color(0.05, 0.05, 0.05)
+		return Color.WHITE
+	return _theme_text_color
+
+
+func _theme_color(value, fallback: Color) -> Color:
+	var color := TilBuciUtil.parse_color(value, fallback)
+	color.a = 1.0
+	return color
+
+
 ## --- dialog internals -------------------------------------------------------
 
 func _begin_dialog(kind: String, title: String, allow_cancel: bool,
@@ -619,6 +805,9 @@ func _show_dialog(focus_target: Control) -> void:
 	_dialog_root.visible = true
 	_dialog_visible = true
 	_layout_dialog()
+	# A second pass after the container sorts its children measures the wrapped
+	# text at the final width and shrinks the panel to the real minimum height.
+	_layout_dialog.call_deferred()
 	if is_inside_tree() and focus_target != null:
 		_focus_later.call_deferred(focus_target)
 	overlay_changed.emit()
@@ -664,6 +853,13 @@ func _layout_dialog() -> void:
 	var maximum := maxf(DIALOG_MIN_WIDTH, area.x - DIALOG_MARGIN * 2.0)
 	var width := clampf(area.x * ratio, DIALOG_MIN_WIDTH, maximum)
 	_dialog_panel.custom_minimum_size.x = width
+	# Autowrap labels size their minimum height from the current width; set the
+	# content width before measuring so the panel only gets the height it needs.
+	var inner_width := maxf(1.0, width - 28.0)
+	if _dialog_message_label != null:
+		_dialog_message_label.custom_minimum_size.x = inner_width
+		_dialog_message_label.size.x = inner_width
+	_dialog_panel.size = Vector2(width, 0.0)
 	var height := _dialog_panel.get_combined_minimum_size().y
 	_dialog_panel.position = Vector2((area.x - width) * 0.5, DIALOG_TOP)
 	_dialog_panel.size = Vector2(width, height)
@@ -714,6 +910,7 @@ func _make_line_edit(initial: String, placeholder: String) -> LineEdit:
 	if not placeholder.is_empty():
 		edit.placeholder_text = placeholder
 	edit.add_theme_font_size_override("font_size", FONT_SIZE_INPUT)
+	_apply_text_color(edit)
 	edit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	edit.custom_minimum_size = Vector2(0.0, INLINE_HEIGHT)
 	return edit
@@ -734,6 +931,7 @@ func _make_spin_box(initial: float, minimum: float, maximum: float,
 	spin.add_theme_font_size_override("font_size", FONT_SIZE_INPUT)
 	spin.get_line_edit().add_theme_font_size_override(
 		"font_size", FONT_SIZE_INPUT)
+	_apply_spin_theme(spin)
 	spin.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	spin.custom_minimum_size = Vector2(0.0, INLINE_HEIGHT)
 	spin.value = clampf(initial, low, high)
@@ -744,6 +942,7 @@ func _make_button(label: String, width: float, height: float) -> Button:
 	var button := Button.new()
 	button.text = label
 	button.add_theme_font_size_override("font_size", FONT_SIZE_INPUT)
+	_apply_button_theme(button)
 	if width > 0.0:
 		button.custom_minimum_size.x = width
 	button.custom_minimum_size.y = height

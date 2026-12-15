@@ -517,6 +517,8 @@ func load_movie(loaded: TilBuciMovie) -> bool:
 		return false
 	clear()
 	movie = loaded
+	if input_overlay != null:
+		input_overlay.set_theme_json(movie.theme)
 	animation_mode = movie.animation
 	_refresh_movie_background()
 	contraptions = TilBuciContraptions.load_from_file(loaded.dir.path_join("contraptions.json"))
@@ -751,6 +753,7 @@ func clear() -> void:
 	clear_notices()
 	if input_overlay != null:
 		input_overlay.clear()
+		input_overlay.set_theme_json("")
 	for node in _instances.values():
 		if node is Node and is_instance_valid(node):
 			node.queue_free()

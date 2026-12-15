@@ -22,10 +22,14 @@ func _init(root_path: String = DEFAULT_ROOT) -> void:
 	root = root_path
 
 
-## Scans the repository and indexes movie id -> folder.
+## Scans the repository and indexes movie id -> folder. When the same movie id
+## was imported more than once, the newest import (by imported_at) wins.
 func scan() -> int:
 	_dirs.clear()
-	for manifest in Importer.list_imported(root):
+	var manifests := Importer.list_imported(root)
+	manifests.sort_custom(func(a, b) -> bool:
+		return String(a.get("imported_at", "")) < String(b.get("imported_at", "")))
+	for manifest in manifests:
 		var movie_id := String(manifest.get("movie_id", ""))
 		var movie_dir := String(manifest.get("movie_dir", ""))
 		if movie_id.is_empty() or movie_dir.is_empty():
