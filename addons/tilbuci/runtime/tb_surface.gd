@@ -52,6 +52,9 @@ const LAYER_BATTLE := 2800
 ## the narrative panels and below the target.
 const LAYER_ZOOM := 2900
 const LAYER_TARGET := 3000
+## Inline inputs (input.add*) sit above the target; the modal input dialog is
+## a child with a relative z_index so its curtain covers the notices too.
+const LAYER_INPUT := 3100
 const LAYER_NOTICES := 3500
 const LAYER_ACCESSIBILITY := 4000
 ## Held-input repeat for the target: initial delay and interval between steps.
@@ -157,6 +160,8 @@ var _diag_keyframe: int = -1
 var _diag_speech: AudioStreamPlayer
 var notices: TilBuciNoticeOverlay
 var _notice_keys: Dictionary = {}
+## Native input dialogs and inline inputs used by the input.* actions.
+var input_overlay: TilBuciInputOverlay
 ## axis -> last direction (-1, 0, 1) to fire analog inputs only on edges.
 var _joy_axis_state: Dictionary = {}
 
@@ -744,6 +749,8 @@ func clear() -> void:
 		engine.clear_all_timers()
 	_reset_contraptions()
 	clear_notices()
+	if input_overlay != null:
+		input_overlay.clear()
 	for node in _instances.values():
 		if node is Node and is_instance_valid(node):
 			node.queue_free()
@@ -2463,6 +2470,13 @@ func _build_nodes() -> void:
 	_viewport.add_child(_target)
 	_target.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
+	input_overlay = TilBuciInputOverlay.new()
+	input_overlay.name = "InputOverlay"
+	input_overlay.z_index = LAYER_INPUT
+	_viewport.add_child(input_overlay)
+	input_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	input_overlay.overlay_changed.connect(_apply_click_through)
+
 	notices = TilBuciNoticeOverlay.new()
 	notices.name = "NoticeOverlay"
 	notices.z_index = LAYER_NOTICES
@@ -2928,6 +2942,14 @@ func dispatch_gamepad_motion(axis: int, value: float) -> bool:
 
 
 func _handle_joypad_button(event: InputEventJoypadButton) -> void:
+	if input_overlay != null and input_overlay.dialog_visible():
+		if event.pressed:
+			if event.button_index == JOY_BUTTON_A:
+				input_overlay.confirm_dialog()
+			elif event.button_index == JOY_BUTTON_B:
+				input_overlay.cancel_dialog()
+		get_viewport().set_input_as_handled()
+		return
 	if not event.pressed:
 		return
 	if dispatch_gamepad_button(event.button_index):
@@ -2935,12 +2957,16 @@ func _handle_joypad_button(event: InputEventJoypadButton) -> void:
 
 
 func _handle_joypad_motion(event: InputEventJoypadMotion) -> void:
+	if input_overlay != null and input_overlay.dialog_visible():
+		return
 	if dispatch_gamepad_motion(event.axis, event.axis_value):
 		get_viewport().set_input_as_handled()
 
 
 ## Tracks the instance drag until the pointer button is released.
 func _input(event: InputEvent) -> void:
+	if input_overlay != null and input_overlay.dialog_visible():
+		return
 	# click_through routes the pointer manually: when it reaches interactive
 	# movie content the event is consumed; otherwise it is left alone so the
 	# GUI delivers it to the controls behind the surface.
@@ -3082,6 +3108,13 @@ func _clear_click_through_hover() -> void:
 
 
 func _handle_key(event: InputEventKey) -> void:
+	if event.has_meta("tilbuci_input_dialog"):
+		return
+	if input_overlay != null and input_overlay.dialog_visible():
+		if input_overlay.handle_key_event(event):
+			event.set_meta("tilbuci_input_dialog", true)
+			get_viewport().set_input_as_handled()
+		return
 	if not event.pressed or event.echo:
 		return
 	var event_name := key_event_name(event)
@@ -3128,6 +3161,8 @@ static func key_event_name(event: InputEventKey) -> String:
 
 
 func _on_container_input(event: InputEvent) -> void:
+	if input_overlay != null and input_overlay.dialog_visible():
+		return
 	if event is InputEventMouseButton:
 		var button := event as InputEventMouseButton
 		if button.button_index != MOUSE_BUTTON_LEFT:
@@ -3151,6 +3186,10 @@ func _on_container_input(event: InputEvent) -> void:
 ## Open modal panels need the regular container routing (their buttons live in
 ## the SubViewport). click_through only applies to the normal scene.
 func _click_through_modal() -> bool:
+	if input_overlay != null and input_overlay.dialog_visible():
+		return true
+	if input_overlay != null and input_overlay.has_inline_inputs():
+		return true
 	if _zoomed_node != null or zoom_overlay_open():
 		return true
 	if menu_open():
