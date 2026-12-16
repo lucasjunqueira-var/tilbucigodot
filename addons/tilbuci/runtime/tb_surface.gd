@@ -32,11 +32,11 @@ const ORIENTATION_VERTICAL := "vertical"
 const ORIENTATION_MODES := [ORIENTATION_AUTO, ORIENTATION_HORIZONTAL, ORIENTATION_VERTICAL]
 ## Analog stick dead zone used to turn axes into directional inputs.
 const GAMEPAD_AXIS_THRESHOLD := 0.5
-## Layer order, top to bottom: target > inventory/battle > interface > menu >
-## messages > cover > scene content > background. Instances add their layout
-## order to the stage, so each layer gets a 500-wide band (instance orders are
-## clamped below that). Godot limits z_index to -4096..4096, so the bands stay
-## well inside it.
+## Layer order, top to bottom: target > input/forms > inventory/battle >
+## interface > menu > messages > cover > scene content > background. Instances
+## add their layout order to the stage, so each layer gets a 500-wide band
+## (instance orders are clamped below that). Godot limits z_index to
+## -4096..4096, so the bands stay well inside it.
 const LAYER_BACKGROUND := 0
 const LAYER_CONTENT := 500
 const LAYER_COVER := 1000
@@ -51,10 +51,10 @@ const LAYER_BATTLE := 2800
 ## instance.zoom curtain (Haxe "contraptions-zoom" overlay) sits right above
 ## the narrative panels and below the target.
 const LAYER_ZOOM := 2900
+## Native input dialogs, inline inputs and form contraptions share this band
+## below the target, so the target can be drawn and pass over them.
+const LAYER_INPUT := 2950
 const LAYER_TARGET := 3000
-## Inline inputs (input.add*) sit above the target; the modal input dialog is
-## a child with a relative z_index so its curtain covers the notices too.
-const LAYER_INPUT := 3100
 const LAYER_NOTICES := 3500
 const LAYER_ACCESSIBILITY := 4000
 ## Held-input repeat for the target: initial delay and interval between steps.
@@ -561,11 +561,12 @@ func goto_scene(scene_id: String, record_history: bool = true) -> bool:
 		scene_history.append(scene.id)
 	_stop_keyframe_timer()
 	# Haxe SceneData.load calls contraptions.removeContraptions(), which hides
-	# the decision flow, the menus and any instance zoom on every scene load.
+	# the decision flow, the menus, forms and any instance zoom on scene load.
 	_zoomed_node = null
 	_hide_zoom_overlay()
 	_hide_dflow()
 	hide_menu()
+	hide_form()
 	# Haxe always displays a scene through loadKeyframe(), which animates the
 	# first keyframe: instances shared with the previous scene glide from their
 	# old layout, new ones enter from the centre and unused ones exit. Only the
@@ -900,6 +901,93 @@ func menu_open() -> bool:
 ## Overlay used by contraption.menu (null before the surface is initialised).
 func menu_overlay() -> TilBuciMenuOverlay:
 	return _menu_overlay
+
+
+## --- forms contraption (contraptions.json "forms") --------------------------
+
+## Shows a form layout (contraption.form). Any previous form is hidden first
+## and the new one is positioned at (px, py) in movie logical coordinates.
+## The ok/cancel events run when the matching graphic buttons are pressed.
+func show_form(form_id: String, px: float = 0.0, py: float = 0.0,
+		ok_events = null, cancel_events = null) -> bool:
+	_ensure_initialized()
+	hide_form()
+	if movie == null or contraptions == null or input_overlay == null:
+		return false
+	if not contraptions.has_form(form_id):
+		TilBuciLog.warning("contraptions", "Form not found", {"id": form_id})
+		return false
+	var on_ok := Callable()
+	if ok_events != null:
+		on_ok = Callable(self, "_run_form_events").bind(ok_events)
+	var on_cancel := Callable()
+	if cancel_events != null:
+		on_cancel = Callable(self, "_run_form_events").bind(cancel_events)
+	var shown := input_overlay.show_form(form_id,
+		contraptions.form_elements(form_id), px, py, movie,
+		_media_resolver(), Callable(self, "_parse_form_value"),
+		on_ok, on_cancel)
+	if shown:
+		TilBuciLog.info("contraptions", "Form shown", {
+			"id": form_id,
+			"elements": contraptions.form_elements(form_id).size(),
+			"position": Vector2(px, py),
+		})
+	_apply_click_through()
+	return shown
+
+
+func hide_form() -> void:
+	if input_overlay != null and is_instance_valid(input_overlay):
+		input_overlay.hide_form()
+	_apply_click_through()
+
+
+func form_visible() -> bool:
+	return input_overlay != null and is_instance_valid(input_overlay) \
+		and input_overlay.form_visible()
+
+
+func current_form() -> String:
+	if input_overlay == null or not is_instance_valid(input_overlay):
+		return ""
+	return input_overlay.current_form()
+
+
+func set_form_value(input_name: String, value: String) -> bool:
+	if input_overlay == null or not is_instance_valid(input_overlay):
+		return false
+	return input_overlay.set_form_value(input_name, value)
+
+
+func set_form_stepper(input_name: String, minimum: int, maximum: int,
+		step: int) -> bool:
+	if input_overlay == null or not is_instance_valid(input_overlay):
+		return false
+	return input_overlay.set_form_stepper(input_name, minimum, maximum, step)
+
+
+func get_form_value(input_name: String) -> String:
+	if input_overlay == null or not is_instance_valid(input_overlay):
+		return ""
+	return input_overlay.get_form_value(input_name)
+
+
+func _run_form_events(events) -> void:
+	if engine != null and events != null:
+		engine.run(events, true)
+
+
+func _parse_form_value(value: String, kind: String) -> Variant:
+	if engine == null:
+		return value
+	match kind:
+		"numeric":
+			return engine.resolve_int(value)
+		"toggle":
+			return engine.resolve_bool(value)
+		_:
+			return engine.resolve_string(value)
 
 
 ## Index of the menu option under a stage point (-1 when the menu is closed or
@@ -1777,6 +1865,12 @@ func trigger_target() -> bool:
 	if _drag_node != null:
 		stop_drag()
 		_target.modulate.a = 1.0
+		return true
+	# Form controls (ok/cancel graphics and fields) and inline inputs sit right
+	# below the target; triggering over them presses the button or gives the
+	# field keyboard focus instead of activating the scene.
+	if input_overlay != null and is_instance_valid(input_overlay) \
+			and input_overlay.activate_input_at(_target.logical_position):
 		return true
 	# An open menu is checked before the interfaces and instances, like
 	# MovieArea.triggerTarget.
@@ -3192,6 +3286,8 @@ func _click_through_modal() -> bool:
 	if input_overlay != null and input_overlay.dialog_visible():
 		return true
 	if input_overlay != null and input_overlay.has_inline_inputs():
+		return true
+	if input_overlay != null and input_overlay.has_form():
 		return true
 	if _zoomed_node != null or zoom_overlay_open():
 		return true

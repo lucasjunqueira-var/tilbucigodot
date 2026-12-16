@@ -23,6 +23,9 @@ var dflows: Dictionary = {}
 ## Narrative contraptions: "inv" (inventory) and "bs" (card battle).
 var inventories: Dictionary = {}
 var battles: Dictionary = {}
+## Form contraptions (contraptions.json "forms"), keyed by id. Each entry has
+## "id" and "elem" (the native form controls).
+var forms: Dictionary = {}
 var raw: Dictionary = {}
 
 
@@ -42,6 +45,7 @@ static func from_dict(data) -> TilBuciContraptions:
 	contraptions.targets = _index_by_id(data.get("targets", []))
 	contraptions.inventories = _index_by_id(data.get("inv", []))
 	contraptions.battles = _index_by_id(data.get("bs", []))
+	contraptions.forms = _index_forms(data.get("forms", []))
 	return contraptions
 
 
@@ -97,6 +101,21 @@ static func _index_interfaces(list) -> Dictionary:
 	return result
 
 
+## FormContraption.load() only accepts entries with both "id" and "elem".
+static func _index_forms(list) -> Dictionary:
+	var result: Dictionary = {}
+	if not (list is Array):
+		return result
+	for entry in list:
+		if not (entry is Dictionary):
+			continue
+		var entry_id := TilBuciUtil.to_string_safe(entry.get("id", ""), "")
+		if entry_id.is_empty() or not entry.has("elem"):
+			continue
+		result[entry_id] = entry
+	return result
+
+
 func has_background(background_id: String) -> bool:
 	return backgrounds.has(background_id)
 
@@ -139,6 +158,19 @@ func has_target(target_id: String) -> bool:
 func target(target_id: String) -> Dictionary:
 	var entry = targets.get(target_id, {})
 	return entry if entry is Dictionary else {}
+
+
+func has_form(form_id: String) -> bool:
+	return forms.has(form_id)
+
+
+func form(form_id: String) -> Dictionary:
+	var entry = forms.get(form_id, {})
+	return entry if entry is Dictionary else {}
+
+
+func form_elements(form_id: String) -> Array:
+	return TilBuciUtil.to_array(form(form_id).get("elem", []))
 
 
 func music(media_id: String) -> String:
@@ -201,4 +233,5 @@ func summary() -> Dictionary:
 		"dflows": dflows.size(),
 		"inventories": inventories.size(),
 		"battles": battles.size(),
+		"forms": forms.size(),
 	}

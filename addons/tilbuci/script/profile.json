@@ -45,10 +45,6 @@
         "analytics.event"
       ],
       "extended_actions": [
-        "contraption.form",
-        "contraption.formvalue",
-        "contraption.formhide",
-        "contraption.formsetstepper",
         "contraption.interfacepbinstance",
         "contraption.interfacepbscene"
       ]

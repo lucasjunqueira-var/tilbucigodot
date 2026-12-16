@@ -6,8 +6,8 @@ class_name TilBuciActionsContraptions
 extends RefCounted
 ## Contraption actions supported by the godot-core profile.
 ##
-## Background, cover, menus, interface, music and sound. Form and playback
-## widgets are part of the extended profile and are only logged here.
+## Background, cover, menus, forms, interface, music and sound. The playback
+## interface widgets are part of the extended profile and are only logged here.
 
 var engine
 
@@ -31,6 +31,10 @@ func register() -> void:
 		"contraption.interfaceanimframe": "action_interface_frame",
 		"contraption.interfaceanimplay": "action_interface_play",
 		"contraption.interfaceanimpause": "action_interface_pause",
+		"contraption.form": "action_form",
+		"contraption.formvalue": "action_form_value",
+		"contraption.formhide": "action_form_hide",
+		"contraption.formsetstepper": "action_form_set_stepper",
 		"contraption.musicplay": "action_music_play",
 		"contraption.musicpause": "action_music_pause",
 		"contraption.musicstop": "action_music_stop",
@@ -158,6 +162,45 @@ func action_interface_pause(params: Array, _events: Dictionary) -> bool:
 	if params.is_empty():
 		return false
 	return engine.surface.pause_interface_animation(engine.resolve_string(params[0]))
+
+
+## --- forms ------------------------------------------------------------------
+
+## contraption.form: form id, x, y; the "ok"/"cancel" events run when the
+## matching graphic buttons are pressed.
+func action_form(params: Array, events: Dictionary) -> bool:
+	if params.size() < 3:
+		return false
+	var form_id: String = engine.resolve_string(params[0])
+	var px: float = float(engine.resolve_int(params[1]))
+	var py: float = float(engine.resolve_int(params[2]))
+	var ok_events = events.get("ok", null) if events != null else null
+	var cancel_events = events.get("cancel", null) if events != null else null
+	return engine.surface.show_form(form_id, px, py, ok_events, cancel_events)
+
+
+## contraption.formvalue: form field name and raw value. The field type decides
+## how the value is parsed (string/int/bool), like FormContraption.setValue.
+func action_form_value(params: Array, _events: Dictionary) -> bool:
+	if params.size() < 2:
+		return false
+	var field_name: String = engine.resolve_string(params[0])
+	return engine.surface.set_form_value(field_name, String(params[1]))
+
+
+func action_form_hide(_params: Array, _events: Dictionary) -> bool:
+	engine.surface.hide_form()
+	return true
+
+
+func action_form_set_stepper(params: Array, _events: Dictionary) -> bool:
+	if params.size() < 4:
+		return false
+	var field_name: String = engine.resolve_string(params[0])
+	var minimum: int = engine.resolve_int(params[1])
+	var maximum: int = engine.resolve_int(params[2])
+	var step: int = engine.resolve_int(params[3])
+	return engine.surface.set_form_stepper(field_name, minimum, maximum, step)
 
 
 ## --- music ------------------------------------------------------------------

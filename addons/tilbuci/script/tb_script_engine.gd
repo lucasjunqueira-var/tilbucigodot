@@ -556,6 +556,11 @@ func string_global(key: String) -> Variant:
 			return Time.get_date_string_from_system()
 		"_TIME":
 			return Time.get_time_string_from_system()
+	if key == "_FORM" or key.begins_with("_FORM:"):
+		if surface == null:
+			return ""
+		var form_field := key.substr(6) if key.begins_with("_FORM:") else ""
+		return surface.get_form_value(form_field)
 	if key.begins_with("_TEXTS:"):
 		var text_name := key.substr(7)
 		if movie != null and movie.strings.has("default"):
