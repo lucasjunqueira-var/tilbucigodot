@@ -35,7 +35,6 @@
         "css.clear"
       ],
       "noop_actions": [
-        "system.quit",
         "system.pwainstall",
         "runtime.install",
         "runtime.startkiosk",
@@ -55,7 +54,6 @@
       "blocked_actions": [],
       "ignored_prefixes": ["showtime.", "elearning.", "share."],
       "noop_actions": [
-        "system.quit",
         "system.pwainstall",
         "runtime.install",
         "runtime.startkiosk",

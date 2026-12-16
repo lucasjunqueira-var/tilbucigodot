@@ -155,11 +155,12 @@ func action_animation_method(params: Array, _events: Dictionary) -> bool:
 	return true
 
 
+## system.setkftime: value is in milliseconds and must be at least 250,
+## storing movie.time in seconds like ScriptParser.
 func action_set_keyframe_time(params: Array, _events: Dictionary) -> bool:
 	if params.is_empty():
 		return false
-	engine.surface.keyframe_time_ms = maxi(1, engine.resolve_int(params[0]))
-	return true
+	return engine.surface.set_keyframe_time_ms(engine.resolve_int(params[0]))
 
 
 func action_shake(params: Array, events: Dictionary) -> bool:
@@ -235,26 +236,33 @@ func action_mouse_show(_params: Array, _events: Dictionary) -> bool:
 	return true
 
 
-func action_snippets_load(params: Array, _events: Dictionary) -> bool:
+## Haxe returns true as soon as the group load is requested and reports the
+## result through the success/error events (DataLoader). The Godot load is
+## synchronous, so the event runs during this action, but the return value is
+## kept the same (true whenever the group name is present).
+func action_snippets_load(params: Array, events: Dictionary) -> bool:
 	if params.is_empty():
 		return false
 	var group_name: String = engine.resolve_string(params[0])
 	var movie = engine.surface.movie
 	if movie == null:
+		engine.run_event(events, "error")
 		return false
 	var path: String = movie.media_dir().path_join("snippets").path_join(group_name + ".json")
-	var ok: bool = engine.snippets.load_group_file(group_name, path)
-	if ok:
-		engine.run_event(_events, "success")
+	if engine.snippets.load_group_file(group_name, path):
+		engine.run_event(events, "success")
 	else:
-		engine.run_event(_events, "error")
-	return ok
+		engine.run_event(events, "error")
+	return true
 
 
+## Like ScriptParser, unloading an unknown group is a no-op that still returns
+## true; only a missing group name parameter returns false.
 func action_snippets_unload(params: Array, _events: Dictionary) -> bool:
 	if params.is_empty():
 		return false
-	return engine.snippets.unload_group(engine.resolve_string(params[0]))
+	engine.snippets.unload_group(engine.resolve_string(params[0]))
+	return true
 
 
 func action_timer_set(params: Array, events: Dictionary) -> bool:

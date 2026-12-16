@@ -91,13 +91,16 @@ func action_if_file_set(params: Array, events: Dictionary) -> bool:
 	return engine.run_event(events, "else")
 
 
+## replace.origin: accepted names come from ScriptParser; any other value
+## falls back to "alpha" and still returns true, like the Haxe default case.
 func action_origin(params: Array, _events: Dictionary) -> bool:
 	if params.is_empty():
 		return false
 	var origin: String = engine.resolve_string(params[0])
 	if not (origin in ORIGINS):
-		TilBuciLog.warning("script", "Invalid origin", {"origin": origin})
-		return false
+		TilBuciLog.warning("script", "Invalid origin; using alpha",
+				{"origin": origin})
+		origin = "alpha"
 	if engine.surface != null and engine.surface.movie != null:
 		engine.surface.movie.origin = origin
 	return true

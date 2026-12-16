@@ -47,7 +47,7 @@ const BLOCKED_PREFIXES := ["showtime.", "elearning.", "share."]
 
 ## Actions accepted but without effect inside a Godot host.
 const NOOP_ACTIONS := [
-	"system.quit", "system.pwainstall", "runtime.install",
+	"system.pwainstall", "runtime.install",
 	"runtime.startkiosk", "runtime.endkiosk",
 	# Telemetry: reported but harmless, so the movie keeps running.
 	"analytics.event",
@@ -64,6 +64,8 @@ var timers: Dictionary = {}
 var groups: Array = []
 ## Callables registered by the host and reachable through system.calljs.
 var host_calls: Dictionary = {}
+## Optional callback used by system.quit instead of closing the scene tree.
+var quit_handler: Callable = Callable()
 var runtime_id: String = "godot"
 var version: String = "0.1.0"
 
@@ -208,6 +210,27 @@ func is_blocked(action_name: String) -> bool:
 		if action_name.begins_with(prefix):
 			return true
 	return false
+
+
+## Ends the running Godot scene tree (system.quit). When the host registers a
+## quit_handler it is called instead, allowing graceful shutdown or tests.
+func quit_runtime() -> bool:
+	if quit_handler.is_valid():
+		quit_handler.call()
+		return true
+	if surface == null or not (surface is Node):
+		TilBuciLog.warning("system", "system.quit without a host node")
+		return false
+	var node := surface as Node
+	if not node.is_inside_tree():
+		TilBuciLog.warning("system", "system.quit outside the scene tree")
+		return false
+	var tree := node.get_tree()
+	if tree == null:
+		return false
+	TilBuciLog.info("system", "system.quit requested; quitting the runtime")
+	tree.quit()
+	return true
 
 
 ## --- host callbacks (system.calljs) -----------------------------------------

@@ -119,7 +119,6 @@ var animation_mode: String = "linear":
 		for node in _instances.values():
 			if node is TilBuciInstanceNode:
 				node.easing_name = value
-var keyframe_time_ms: int = 1000
 var accessibility_display: TilBuciAccessibilityDisplay
 ## Prefixed with a11y: Control already defines accessibility_description.
 var a11y_description: String = ""
@@ -649,6 +648,15 @@ func _ensure_keyframe_timer() -> Timer:
 		_keyframe_timer.timeout.connect(_on_keyframe_end)
 		add_child(_keyframe_timer)
 	return _keyframe_timer
+
+
+## Mirrors system.setkftime: movie.time is stored in seconds and values below
+## 250 ms are refused without changing the current time.
+func set_keyframe_time_ms(milliseconds: int) -> bool:
+	if milliseconds < 250 or movie == null:
+		return false
+	movie.time = float(milliseconds) / 1000.0
+	return true
 
 
 func _restart_keyframe_timer() -> void:

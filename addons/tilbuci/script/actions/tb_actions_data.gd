@@ -33,6 +33,7 @@ func register() -> void:
 		"runtime.quit": "action_quit",
 		"system.copytext": "action_copy_text",
 		"system.fullscreen": "action_fullscreen",
+		"system.quit": "action_system_quit",
 		"system.openurl": "action_open_url",
 		"system.ifhorizontal": "action_if_horizontal",
 		"system.ifvertical": "action_if_vertical",
@@ -277,6 +278,12 @@ func action_copy_text(params: Array, _events: Dictionary) -> bool:
 		return false
 	DisplayServer.clipboard_set(engine.resolve_string(params[0]))
 	return true
+
+
+## Ends the Godot runtime (desktop appQuit in the Haxe player). Hosts and tests
+## can intercept it through engine.quit_handler.
+func action_system_quit(_params: Array, _events: Dictionary) -> bool:
+	return engine.quit_runtime()
 
 
 func action_fullscreen(_params: Array, _events: Dictionary) -> bool:
