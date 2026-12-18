@@ -145,6 +145,11 @@ var _menu_overlay: TilBuciMenuOverlay
 ## single action object, like parser.run in the Haxe player).
 var _menu_variable: String = ""
 var _menu_actions = null
+## Message contraption (contraptions.json "messages").
+var _message_overlay: TilBuciMessageOverlay
+## Integer variable and "select" actions of the open message.
+var _message_variable: String = ""
+var _message_actions = null
 ## Dialogue runtime state (dialogue.loadgroup/start/next/... actions).
 var _dialogue_folder: String = ""
 var _dialogue: Dictionary = {}
@@ -566,6 +571,7 @@ func goto_scene(scene_id: String, record_history: bool = true) -> bool:
 	_hide_dflow()
 	hide_menu()
 	hide_form()
+	hide_message()
 	# Haxe always displays a scene through loadKeyframe(), which animates the
 	# first keyframe: instances shared with the previous scene glide from their
 	# old layout, new ones enter from the centre and unused ones exit. Only the
@@ -782,6 +788,7 @@ func clear() -> void:
 	_zoomed_node = null
 	_hide_zoom_overlay()
 	hide_menu()
+	hide_message()
 	hide_target()
 	clear_target_graphic()
 	_joy_axis_state.clear()
@@ -857,6 +864,79 @@ func cover_visible() -> bool:
 
 func cover_id() -> String:
 	return _cover_id
+
+
+## --- message contraption (contraptions.json "messages") ---------------------
+
+## Shows a message layout (contraption.message): dims the movie with the Haxe
+## 50% curtain and centers the configured panel with the text and options.
+## Any previous message is hidden first; the message stays open until
+## contraption.messagehide or a scene change.
+func show_message(message_id: String, message_text: String, labels: Array,
+		variable: String, select_actions = null) -> bool:
+	_ensure_initialized()
+	hide_message()
+	if movie == null or contraptions == null or _message_overlay == null:
+		return false
+	if not contraptions.has_message(message_id):
+		TilBuciLog.warning("contraptions", "Message not found", {"id": message_id})
+		return false
+	if _message_overlay.movie != movie \
+			or _message_overlay.layout_id != message_id:
+		var parser := Callable(engine, "parse_text") if engine != null else Callable()
+		var entry := contraptions.message(message_id)
+		if not _message_overlay.setup(movie, entry, _media_resolver(), parser):
+			TilBuciLog.warning("contraptions", "Message media unavailable",
+				{"id": message_id})
+			return false
+	if not _message_overlay.show_message(message_text, labels,
+			Vector2(logical_size())):
+		return false
+	_message_variable = variable
+	if select_actions is Array or select_actions is Dictionary:
+		_message_actions = select_actions
+	else:
+		_message_actions = null
+	_apply_click_through()
+	return true
+
+
+func hide_message() -> void:
+	if _message_overlay != null and is_instance_valid(_message_overlay):
+		_message_overlay.hide_message()
+	_message_variable = ""
+	_message_actions = null
+	_apply_click_through()
+
+
+func message_open() -> bool:
+	return _message_overlay != null and is_instance_valid(_message_overlay) \
+		and _message_overlay.is_open()
+
+
+## Overlay used by contraption.message (null before the surface is initialised).
+func message_overlay() -> TilBuciMessageOverlay:
+	return _message_overlay
+
+
+## Index of the message option under a movie logical point (-1 when closed or
+## the point misses every button).
+func message_option_at(point: Vector2) -> int:
+	if not message_open():
+		return -1
+	return _message_overlay.option_at(point)
+
+
+## Stores the zero-based choice in the integer variable and runs "select"; the
+## message stays on screen unless the actions call contraption.messagehide.
+func _on_message_selected(index: int) -> void:
+	if engine == null:
+		return
+	if not _message_variable.is_empty():
+		engine.vars.set_int(_message_variable, index)
+	if _message_actions != null:
+		engine.run(_message_actions, true)
+	_apply_click_through()
 
 
 ## --- menu contraption (contraptions.json "menus") ---------------------------
@@ -1032,7 +1112,7 @@ func show_interface(interface_id: String, pos_x: float = 0.0, pos_y: float = 0.0
 	node.element_activated.connect(_on_interface_activated)
 	_interface_layer.add_child(node)
 	if not node.setup(interface_id, contraptions.interface_elements(interface_id),
-			movie, _media_resolver()):
+			movie, _media_resolver(), self):
 		node.queue_free()
 		return false
 	_interfaces[interface_id] = node
@@ -1051,6 +1131,8 @@ func hide_interface(interface_id: String) -> void:
 	var node = _interfaces[interface_id]
 	_interfaces.erase(interface_id)
 	if node is Node and is_instance_valid(node):
+		if node is TilBuciInterfaceContraption:
+			(node as TilBuciInterfaceContraption).stop_playback()
 		node.queue_free()
 	interface_changed.emit(interface_id, false)
 
@@ -1059,6 +1141,8 @@ func hide_all_interfaces() -> void:
 	for interface_key in _interfaces.keys():
 		var node = _interfaces[interface_key]
 		if node is Node and is_instance_valid(node):
+			if node is TilBuciInterfaceContraption:
+				(node as TilBuciInterfaceContraption).stop_playback()
 			node.queue_free()
 		interface_changed.emit(String(interface_key), false)
 	_interfaces.clear()
@@ -1109,6 +1193,25 @@ func pause_interface_animation(interface_id: String) -> bool:
 	if node == null:
 		return false
 	return node.pause_map()
+
+
+## contraption.interfacepbinstance: connects the interface playback controls to
+## an instance (video/audio/timed asset).
+func connect_interface_instance(interface_id: String,
+		instance_name: String) -> bool:
+	var node := interface_node(interface_id)
+	if node == null:
+		return false
+	return node.connect_instance(instance_name)
+
+
+## contraption.interfacepbscene: connects the interface playback controls to the
+## scene playback (surface play/pause and keyframe progress).
+func connect_interface_scene(interface_id: String) -> bool:
+	var node := interface_node(interface_id)
+	if node == null:
+		return false
+	return node.connect_scene()
 
 
 ## --- narrative (inventory and card battle) ----------------------------------
@@ -1880,6 +1983,12 @@ func trigger_target() -> bool:
 	if input_overlay != null and is_instance_valid(input_overlay) \
 			and input_overlay.activate_input_at(_target.logical_position):
 		return true
+	# An open message is checked before the other panels and interfaces, like
+	# MovieArea.triggerTarget.
+	if message_open():
+		var message_index := _message_overlay.option_at(_target.logical_position)
+		if message_index >= 0:
+			return _message_overlay.activate(message_index)
 	# An open menu is checked before the interfaces and instances, like
 	# MovieArea.triggerTarget.
 	if menu_open():
@@ -2056,6 +2165,16 @@ func _sound_action(media_id: String, method: String) -> void:
 
 
 func _on_interface_activated(action_name: String) -> void:
+	if action_name.begins_with("@playback:"):
+		var payload := action_name.substr(10)
+		var separator := payload.rfind(":")
+		if separator > 0:
+			var node := interface_node(payload.substr(0, separator))
+			var kind := payload.substr(separator + 1)
+			if node != null and node.handle_playback_action(kind):
+				interface_activated.emit("playback-" + kind)
+				return
+		return
 	if engine == null:
 		return
 	engine.had_interaction = true
@@ -2256,9 +2375,12 @@ func _check_target_over(force: bool = false) -> void:
 	var over := ""
 	if not interface_action.is_empty():
 		over = "_interface_"
-	elif menu_open() and _menu_overlay.option_at(_target.logical_position) >= 0:
-		# Haxe checkTargetOver maps menus (and other contraption panels) to the
-		# "_menu_" graphic; the interface still wins.
+	elif (menu_open() and _menu_overlay.option_at(_target.logical_position) >= 0) \
+			or (message_open()
+				and _message_overlay.panel_rect().has_point(
+					_target.logical_position)):
+		# Haxe checkTargetOver maps menus/messages (and other contraption
+		# panels) to the "_menu_" graphic; the interface still wins.
 		over = "_menu_"
 	else:
 		var node := _instance_under_target()
@@ -2318,12 +2440,10 @@ func _apply_target_graphic(over: String) -> void:
 
 
 func _target_texture(file: String) -> Texture2D:
-	if movie == null or file.is_empty():
+	var resolved := TilBuciMediaLoader.resolve_picture_path(
+		movie, file, _media_resolver())
+	if resolved.is_empty():
 		return null
-	var path := movie.media_dir().path_join("picture").path_join(file)
-	var resolved := path
-	if engine != null:
-		resolved = engine.resolve_media_path(path)
 	if not FileAccess.file_exists(resolved):
 		TilBuciLog.warning("target", "Missing target image", {"path": resolved})
 		return null
@@ -2426,6 +2546,7 @@ func _reset_contraptions() -> void:
 	if _battle_overlay != null:
 		_battle_overlay.reset()
 	_hide_dflow()
+	hide_message()
 	_background_id = ""
 	if _background != null and is_instance_valid(_background):
 		_background.clear()
@@ -2433,20 +2554,19 @@ func _reset_contraptions() -> void:
 	if _cover != null and is_instance_valid(_cover):
 		_cover.clear()
 	hide_all_interfaces()
-	for player in _music_players.values():
-		var music := player as AudioStreamPlayer
-		if music != null and is_instance_valid(music):
-			music.stop()
-			music.queue_free()
-	_music_players.clear()
-	for player in _sound_players.values():
-		var sound := player as AudioStreamPlayer
-		if sound != null and is_instance_valid(sound):
-			sound.stop()
-			sound.queue_free()
-	_sound_players.clear()
+	_free_audio_players(_music_players)
+	_free_audio_players(_sound_players)
 	_music_volume = 1.0
 	_sound_volume = 1.0
+
+
+func _free_audio_players(players: Dictionary) -> void:
+	for player in players.values():
+		var audio := player as AudioStreamPlayer
+		if audio != null and is_instance_valid(audio):
+			audio.stop()
+			audio.queue_free()
+	players.clear()
 
 
 ## Paints (or hides) the movie screen color behind the movie viewport.
@@ -2511,6 +2631,16 @@ func _build_nodes() -> void:
 	_cover.name = "CoverLayer"
 	_cover.z_index = LAYER_COVER
 	_viewport.add_child(_cover)
+
+	# Message contraption (Haxe "contraptions-messages" overlay): above the
+	# cover and below the menu/interfaces.
+	_message_overlay = TilBuciMessageOverlay.new()
+	_message_overlay.name = "MessageLayer"
+	_message_overlay.z_index = LAYER_MESSAGES
+	_viewport.add_child(_message_overlay)
+	_message_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_message_overlay.visible = false
+	_message_overlay.option_selected.connect(_on_message_selected)
 
 	# Menu contraption (Haxe "contraptions-menu" overlay): above the cover and
 	# below the interfaces.
@@ -2609,6 +2739,8 @@ func _layout_viewport() -> void:
 		_zoom_overlay.set_stage_size(logical)
 	if _menu_overlay != null:
 		_menu_overlay.relayout(logical)
+	if _message_overlay != null:
+		_message_overlay.relayout(logical)
 	var orientation_changed := orientation != _applied_orientation
 	_applied_orientation = orientation
 	if orientation_changed:
@@ -2846,9 +2978,12 @@ func _media_issue(definition: TilBuciInstanceDef, asset: TilBuciAsset) -> String
 	if not FileAccess.file_exists(path):
 		return "Missing media: %s" % relative
 	# The extension alone is not trusted: some movies ship Ogg Theora under a
-	# ".mp4" name, which Godot can still play (see TilBuciMediaLoader).
-	if media_type == "video" and not TilBuciMediaLoader.is_supported_video(path):
-		return "Video '%s' not supported; use Ogg Theora" % relative
+	# ".mp4" name, and a sibling ".ogv" companion is accepted as a fallback
+	# (see TilBuciMediaLoader).
+	if media_type == "video":
+		var resolved := TilBuciMediaLoader.resolve_video_path(path)
+		if not TilBuciMediaLoader.is_supported_video(resolved):
+			return "Video '%s' not supported; use Ogg Theora" % relative
 	return ""
 
 
@@ -3299,7 +3434,7 @@ func _click_through_modal() -> bool:
 		return true
 	if _zoomed_node != null or zoom_overlay_open():
 		return true
-	if menu_open():
+	if menu_open() or message_open():
 		return true
 	if _inventory_overlay != null and _inventory_overlay.is_open():
 		return true
@@ -3352,7 +3487,8 @@ func _stage_hits_movie(stage_point: Vector2) -> bool:
 	if stage_point.x < 0.0 or stage_point.y < 0.0 \
 			or stage_point.x > logical.x or stage_point.y > logical.y:
 		return false
-	if zoom_overlay_open() or menu_open() or _drag_node != null or is_target_visible():
+	if zoom_overlay_open() or menu_open() or message_open() \
+			or _drag_node != null or is_target_visible():
 		return true
 	if _inventory_overlay != null and _inventory_overlay.is_open():
 		return true

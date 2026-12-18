@@ -141,14 +141,20 @@ static func _classify_file(media_root: String, path: String,
 		"video":
 			if ext in VIDEO_OK:
 				_add(report, INFO, kind, path, "video_ok", "Ogg Theora accepted")
-			elif ext in VIDEO_REFUSED and MediaLoader.is_ogg_theora(path):
-				# Some movies keep ".mp4" (or another refused extension) on
-				# files that are actually Ogg Theora; the container wins.
-				_add(report, INFO, kind, path, "video_ok",
-					"Ogg Theora accepted despite the .%s extension" % ext)
 			elif ext in VIDEO_REFUSED:
-				_add(report, ERROR, kind, path, "video_refused",
-					"Video not supported by Godot; export it as Ogg Theora (.ogv)")
+				# Lookup order: sibling ".ogv" companion first, then a file
+				# that is actually Ogg Theora under the misleading extension.
+				var companion := MediaLoader.resolve_video_path(path)
+				if companion != path:
+					_add(report, INFO, kind, path, "video_ok",
+						"Ogg Theora companion accepted: %s"
+						% companion.get_file())
+				elif MediaLoader.is_ogg_theora(path):
+					_add(report, INFO, kind, path, "video_ok",
+						"Ogg Theora accepted despite the .%s extension" % ext)
+				else:
+					_add(report, ERROR, kind, path, "video_refused",
+						"Video not supported by Godot; export it as Ogg Theora (.ogv)")
 			else:
 				_add(report, WARNING, kind, path, "video_unknown", "Unknown video extension")
 		"font":
@@ -179,7 +185,12 @@ static func _classify_file(media_root: String, path: String,
 				_add(report, WARNING, kind, path, "html_ignored",
 					"HTML file ignored by the Godot profile")
 			elif ext in VIDEO_REFUSED:
-				if MediaLoader.is_ogg_theora(path):
+				var companion := MediaLoader.resolve_video_path(path)
+				if companion != path:
+					_add(report, INFO, kind, path, "video_ok",
+						"Ogg Theora companion accepted: %s"
+						% companion.get_file())
+				elif MediaLoader.is_ogg_theora(path):
 					_add(report, INFO, kind, path, "video_ok",
 						"Ogg Theora accepted despite the .%s extension" % ext)
 				else:

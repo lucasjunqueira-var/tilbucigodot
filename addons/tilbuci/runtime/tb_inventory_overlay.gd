@@ -384,11 +384,7 @@ func _load_item_texture(item_id: String) -> Texture2D:
 
 
 func _load_picture(file: String) -> Texture2D:
-	if movie == null or file.is_empty():
-		return null
-	var path := TilBuciNarrative.picture_path(movie, file)
+	var resolver := Callable()
 	if surface != null and surface.engine != null:
-		var resolved = surface.engine.resolve_media_path(path)
-		if resolved is String and not String(resolved).is_empty():
-			path = String(resolved)
-	return TilBuciMediaLoader.load_texture(path)
+		resolver = Callable(surface.engine, "resolve_media_path")
+	return TilBuciMediaLoader.load_movie_picture(movie, file, resolver)

@@ -26,6 +26,7 @@ const GROUP_PATHS := [
 	"res://addons/tilbuci/script/actions/tb_actions_narrative.gd",
 	"res://addons/tilbuci/script/actions/tb_actions_data.gd",
 	"res://addons/tilbuci/script/actions/tb_actions_target.gd",
+	"res://addons/tilbuci/script/actions/tb_actions_debug.gd",
 ]
 
 ## Actions refused by the compatibility profile (plans/tbgodot-plan.md, 2.2).
@@ -333,6 +334,8 @@ func _on_timer_timeout(timer_name: String) -> void:
 
 
 func clear_timer(timer_name: String) -> bool:
+	if not timers.has(timer_name):
+		return false
 	_finish_timer(timer_name)
 	return true
 
@@ -362,6 +365,13 @@ func resolve_string(value) -> String:
 	return _resolve_string(value, true)
 
 
+## Resolves `$variables` like resolve_string() but does not run the
+## replace.setstring substitutions. Used for replace.* keys, which must keep
+## their literal marker (for example "[NAME]") when looked up or cleared.
+func resolve_plain_string(value) -> String:
+	return _resolve_string(value, true, false)
+
+
 ## Equivalent to Haxe `ScriptParser.parseString()`: text instances run their
 ## asset content through it (ParagraphImage.setText/load), so `$variables` are
 ## resolved and `replace.setstring` markers such as [NAME] are substituted.
@@ -371,26 +381,29 @@ func parse_text(value) -> String:
 	return _resolve_string(value, false)
 
 
-func _resolve_string(value, warn: bool) -> String:
+func _resolve_string(value, warn: bool, replacements: bool = true) -> String:
 	var text := TilBuciUtil.to_string_safe(value, "")
 	if not text.begins_with("$") or text.length() < 2:
-		return apply_replacements(text)
+		return _maybe_replace(text, replacements)
 	var key := text.substr(1)
-	var global = string_global(key)
-	if global != null:
-		return apply_replacements(String(global))
-	if text_globals.has(key):
-		return apply_replacements(String(text_globals[key]))
-	if vars.has_string(key):
-		return apply_replacements(vars.get_string(key))
-	if loaded_strings.has(key):
-		return apply_replacements(String(loaded_strings[key]))
-	var group_value = _group_string(key)
-	if group_value != null:
-		return apply_replacements(String(group_value))
+	var resolved = string_global(key)
+	if resolved == null and text_globals.has(key):
+		resolved = text_globals[key]
+	if resolved == null and vars.has_string(key):
+		resolved = vars.get_string(key)
+	if resolved == null and loaded_strings.has(key):
+		resolved = loaded_strings[key]
+	if resolved == null:
+		resolved = _group_string(key)
+	if resolved != null:
+		return _maybe_replace(String(resolved), replacements)
 	if warn:
 		TilBuciLog.warning("script", "Unresolved string", {"key": key})
-	return apply_replacements(text)
+	return _maybe_replace(text, replacements)
+
+
+func _maybe_replace(text: String, replacements: bool) -> String:
+	return apply_replacements(text) if replacements else text
 
 
 ## Resolves a key inside strings.json for the active group (default fallback).

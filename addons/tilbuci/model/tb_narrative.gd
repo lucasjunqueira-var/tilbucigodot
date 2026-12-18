@@ -166,9 +166,7 @@ func card_attributes(card_id: String) -> Array:
 ## Resolves the media/picture path for an item/card graphic (relative names in
 ## narrative.json are stored under media/picture).
 static func picture_path(movie, graphic: String) -> String:
-	if movie == null or graphic.is_empty():
-		return ""
-	return movie.media_dir().path_join("picture").path_join(graphic)
+	return TilBuciMediaLoader.resolve_picture_path(movie, graphic)
 
 
 ## --- dialogues --------------------------------------------------------------

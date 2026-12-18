@@ -1172,15 +1172,8 @@ func _destroy_forms() -> void:
 
 
 func _load_form_texture(movie, resolver: Callable, file: String) -> Texture2D:
-	if movie == null or file.is_empty():
-		return null
-	var path: String = movie.media_dir().path_join("picture").path_join(file)
-	if resolver.is_valid():
-		var resolved = resolver.call(path)
-		if resolved is String and not String(resolved).is_empty():
-			path = String(resolved)
-	var texture := TilBuciMediaLoader.load_texture(path)
-	if texture == null:
+	var texture := TilBuciMediaLoader.load_movie_picture(movie, file, resolver)
+	if texture == null and movie != null and not file.is_empty():
 		TilBuciLog.warning("contraptions", "Form image unavailable",
 				{"file": file})
 	return texture

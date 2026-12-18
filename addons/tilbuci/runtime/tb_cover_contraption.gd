@@ -31,10 +31,10 @@ func load_entry(entry: Dictionary, movie: TilBuciMovie, resolver: Callable = Cal
 		return false
 	cover_id = TilBuciUtil.to_string_safe(entry.get("id", ""), "")
 	hold_click = TilBuciUtil.to_bool(entry.get("click", false), false)
-	landscape_texture = _load_texture(movie,
-			TilBuciUtil.to_string_safe(entry.get("landscape", ""), ""), resolver)
-	portrait_texture = _load_texture(movie,
-			TilBuciUtil.to_string_safe(entry.get("portrait", ""), ""), resolver)
+	landscape_texture = TilBuciMediaLoader.load_movie_picture(movie,
+		TilBuciUtil.to_string_safe(entry.get("landscape", ""), ""), resolver)
+	portrait_texture = TilBuciMediaLoader.load_movie_picture(movie,
+		TilBuciUtil.to_string_safe(entry.get("portrait", ""), ""), resolver)
 	if landscape_texture == null and portrait_texture == null:
 		TilBuciLog.warning("contraptions", "Cover has no valid images", {"id": cover_id})
 		return false
@@ -75,12 +75,3 @@ func _apply_mouse_filter() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP if hold_click else Control.MOUSE_FILTER_IGNORE
 
 
-func _load_texture(movie: TilBuciMovie, file: String, resolver: Callable) -> Texture2D:
-	if file.is_empty():
-		return null
-	var path := movie.media_dir().path_join("picture").path_join(file)
-	if resolver.is_valid():
-		var resolved = resolver.call(path)
-		if resolved is String and not String(resolved).is_empty():
-			path = String(resolved)
-	return TilBuciMediaLoader.load_texture(path)

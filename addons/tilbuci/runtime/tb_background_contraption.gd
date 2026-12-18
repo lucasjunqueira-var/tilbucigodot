@@ -27,8 +27,8 @@ func load_entry(entry: Dictionary, movie: TilBuciMovie, resolver: Callable = Cal
 	background_id = TilBuciUtil.to_string_safe(entry.get("id", ""), "")
 	var landscape := TilBuciUtil.to_string_safe(entry.get("landscape", ""), "")
 	var portrait := TilBuciUtil.to_string_safe(entry.get("portrait", ""), "")
-	landscape_texture = _load_texture(movie, landscape, resolver)
-	portrait_texture = _load_texture(movie, portrait, resolver)
+	landscape_texture = TilBuciMediaLoader.load_movie_picture(movie, landscape, resolver)
+	portrait_texture = TilBuciMediaLoader.load_movie_picture(movie, portrait, resolver)
 	if landscape_texture == null and portrait_texture == null:
 		TilBuciLog.warning("contraptions", "Background has no valid images", {"id": background_id})
 		return false
@@ -62,12 +62,3 @@ func clear() -> void:
 	visible = false
 
 
-func _load_texture(movie: TilBuciMovie, file: String, resolver: Callable) -> Texture2D:
-	if file.is_empty():
-		return null
-	var path := movie.media_dir().path_join("picture").path_join(file)
-	if resolver.is_valid():
-		var resolved = resolver.call(path)
-		if resolved is String and not String(resolved).is_empty():
-			path = String(resolved)
-	return TilBuciMediaLoader.load_texture(path)

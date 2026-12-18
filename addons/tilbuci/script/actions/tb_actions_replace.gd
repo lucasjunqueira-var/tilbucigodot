@@ -37,7 +37,7 @@ func register() -> void:
 func action_set_string(params: Array, _events: Dictionary) -> bool:
 	if params.size() < 2:
 		return false
-	var needle: String = engine.resolve_string(params[0])
+	var needle: String = engine.resolve_plain_string(params[0])
 	engine.replace_strings[needle] = engine.resolve_string(params[1])
 	return true
 
@@ -45,7 +45,8 @@ func action_set_string(params: Array, _events: Dictionary) -> bool:
 func action_clear_string(params: Array, _events: Dictionary) -> bool:
 	if params.is_empty():
 		return false
-	engine.replace_strings.erase(engine.resolve_string(params[0]))
+	var key := _lookup_key(engine.replace_strings, params[0])
+	engine.replace_strings.erase(key)
 	return true
 
 
@@ -57,7 +58,7 @@ func action_clear_all_strings(_params: Array, _events: Dictionary) -> bool:
 func action_set_file(params: Array, _events: Dictionary) -> bool:
 	if params.size() < 2:
 		return false
-	var original: String = engine.resolve_string(params[0])
+	var original: String = engine.resolve_plain_string(params[0])
 	var replacement: String = engine.resolve_string(params[1])
 	engine.replace_files[original] = replacement
 	return true
@@ -66,7 +67,8 @@ func action_set_file(params: Array, _events: Dictionary) -> bool:
 func action_clear_file(params: Array, _events: Dictionary) -> bool:
 	if params.is_empty():
 		return false
-	engine.replace_files.erase(engine.resolve_string(params[0]))
+	var key := _lookup_key(engine.replace_files, params[0])
+	engine.replace_files.erase(key)
 	return true
 
 
@@ -76,19 +78,33 @@ func action_clear_all_files(_params: Array, _events: Dictionary) -> bool:
 
 
 func action_if_string_set(params: Array, events: Dictionary) -> bool:
-	if params.is_empty() or not events.has("then"):
+	if params.is_empty():
 		return false
-	if engine.replace_strings.has(engine.resolve_string(params[0])):
+	if engine.replace_strings.has(_lookup_key(engine.replace_strings, params[0])):
 		return engine.run_event(events, "then")
 	return engine.run_event(events, "else")
 
 
 func action_if_file_set(params: Array, events: Dictionary) -> bool:
-	if params.is_empty() or not events.has("then"):
+	if params.is_empty():
 		return false
-	if engine.replace_files.has(engine.resolve_string(params[0])):
+	if engine.replace_files.has(_lookup_key(engine.replace_files, params[0])):
 		return engine.run_event(events, "then")
 	return engine.run_event(events, "else")
+
+
+## Resolves a replacement key for lookup/clear. The parsed string (Haxe
+## parseString) is tried first to keep compatibility; when it replaces the key
+## itself (for example "[NAME]" becomes its value), the plain string resolved
+## without substitutions is used so the original entry can still be found.
+func _lookup_key(values: Dictionary, value) -> String:
+	var parsed: String = engine.resolve_string(value)
+	if values.has(parsed):
+		return parsed
+	var plain: String = engine.resolve_plain_string(value)
+	if values.has(plain):
+		return plain
+	return parsed
 
 
 ## replace.origin: accepted names come from ScriptParser; any other value

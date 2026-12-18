@@ -68,6 +68,29 @@ static func load_texture(path: String) -> Texture2D:
 	return texture
 
 
+## Resolves a picture file under media/picture, applying the movie's
+## replace.setfile resolver when provided.
+static func resolve_picture_path(movie, file: String,
+		resolver: Callable = Callable()) -> String:
+	if movie == null or file.is_empty():
+		return ""
+	var path: String = movie.media_dir().path_join("picture").path_join(file)
+	if resolver.is_valid():
+		var resolved = resolver.call(path)
+		if resolved is String and not String(resolved).is_empty():
+			path = String(resolved)
+	return path
+
+
+## Loads a picture from media/picture through the texture cache.
+static func load_movie_picture(movie, file: String,
+		resolver: Callable = Callable()) -> Texture2D:
+	var path := resolve_picture_path(movie, file, resolver)
+	if path.is_empty():
+		return null
+	return load_texture(path)
+
+
 static func load_audio(path: String) -> AudioStream:
 	if path.is_empty():
 		return null
@@ -172,15 +195,39 @@ static func _contains_bytes(bytes: PackedByteArray, pattern: Array) -> bool:
 	return false
 
 
+## Resolves a video path following the host lookup order:
+## 1. a ".ogv" reference plays as-is;
+## 2. a ".mp4" (or other non-ogv) reference prefers a sibling ".ogv" with the
+##    same base name (for example "somos.mp4" with "somos.ogv");
+## 3. without a companion, a refused extension is accepted when the file
+##    itself is an Ogg Theora container under the misleading name;
+## 4. otherwise the original path is returned and the caller reports the
+##    unsupported video.
+static func resolve_video_path(path: String) -> String:
+	if path.is_empty():
+		return path
+	if path.get_extension().to_lower() == "ogv":
+		return path
+	var companion := path.get_basename() + ".ogv"
+	if companion != path and FileAccess.file_exists(companion):
+		return companion
+	return path
+
+
 static func load_video(path: String) -> VideoStream:
-	if not FileAccess.file_exists(path):
-		TilBuciLog.error("media", "Video not found", {"path": path})
+	var resolved := resolve_video_path(path)
+	if not FileAccess.file_exists(resolved):
+		TilBuciLog.error("media", "Video not found", {"path": resolved})
 		return null
-	if not is_supported_video(path):
-		TilBuciLog.error("media", "Video refused; use Ogg Theora", {"path": path})
+	if not is_supported_video(resolved):
+		TilBuciLog.error("media", "Video refused; use Ogg Theora", {"path": resolved})
 		return null
+	if resolved != path:
+		TilBuciLog.info("media", "Ogg Theora companion used", {
+			"requested": path, "resolved": resolved,
+		})
 	var stream := VideoStreamTheora.new()
-	stream.file = path
+	stream.file = resolved
 	return stream
 
 

@@ -59,7 +59,8 @@ static func load_from_file(path: String) -> TilBuciContraptions:
 	return from_dict(parsed)
 
 
-static func _index_by_id(list) -> Dictionary:
+static func _index_by(list, value_of: Callable,
+		required_field: String = "") -> Dictionary:
 	var result: Dictionary = {}
 	if not (list is Array):
 		return result
@@ -69,51 +70,29 @@ static func _index_by_id(list) -> Dictionary:
 		var entry_id := TilBuciUtil.to_string_safe(entry.get("id", ""), "")
 		if entry_id.is_empty():
 			continue
-		result[entry_id] = entry
+		if not required_field.is_empty() and not entry.has(required_field):
+			continue
+		result[entry_id] = value_of.call(entry)
 	return result
+
+
+static func _index_by_id(list) -> Dictionary:
+	return _index_by(list, func(entry): return entry)
 
 
 static func _index_media(list) -> Dictionary:
-	var result: Dictionary = {}
-	if not (list is Array):
-		return result
-	for entry in list:
-		if not (entry is Dictionary):
-			continue
-		var entry_id := TilBuciUtil.to_string_safe(entry.get("id", ""), "")
-		if entry_id.is_empty():
-			continue
-		result[entry_id] = TilBuciUtil.to_string_safe(entry.get("media", ""), "")
-	return result
+	return _index_by(list, func(entry) -> String:
+		return TilBuciUtil.to_string_safe(entry.get("media", ""), ""))
 
 
 static func _index_interfaces(list) -> Dictionary:
-	var result: Dictionary = {}
-	if not (list is Array):
-		return result
-	for entry in list:
-		if not (entry is Dictionary):
-			continue
-		var entry_id := TilBuciUtil.to_string_safe(entry.get("id", ""), "")
-		if entry_id.is_empty():
-			continue
-		result[entry_id] = TilBuciUtil.to_array(entry.get("elem", []))
-	return result
+	return _index_by(list, func(entry) -> Array:
+		return TilBuciUtil.to_array(entry.get("elem", [])))
 
 
 ## FormContraption.load() only accepts entries with both "id" and "elem".
 static func _index_forms(list) -> Dictionary:
-	var result: Dictionary = {}
-	if not (list is Array):
-		return result
-	for entry in list:
-		if not (entry is Dictionary):
-			continue
-		var entry_id := TilBuciUtil.to_string_safe(entry.get("id", ""), "")
-		if entry_id.is_empty() or not entry.has("elem"):
-			continue
-		result[entry_id] = entry
-	return result
+	return _index_by(list, func(entry): return entry, "elem")
 
 
 func has_background(background_id: String) -> bool:
@@ -140,6 +119,15 @@ func has_menu(menu_id: String) -> bool:
 
 func menu(menu_id: String) -> Dictionary:
 	var entry = menus.get(menu_id, {})
+	return entry if entry is Dictionary else {}
+
+
+func has_message(message_id: String) -> bool:
+	return messages.has(message_id)
+
+
+func message(message_id: String) -> Dictionary:
+	var entry = messages.get(message_id, {})
 	return entry if entry is Dictionary else {}
 
 

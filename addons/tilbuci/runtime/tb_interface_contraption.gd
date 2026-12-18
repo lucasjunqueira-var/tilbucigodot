@@ -16,21 +16,43 @@ signal element_hovered(action_name: String, hovered: bool)
 var interface_id: String = ""
 var movie: TilBuciMovie
 var resolver: Callable = Callable()
+var surface
 
 var _spritemap: TilBuciSpritemapDisplay
 var _text: Label
 var _text_options: PackedStringArray = PackedStringArray()
+var _playback_enabled := false
+var _playback_use_progress := false
+var _playback_play: Control
+var _playback_pause: Control
+var _playback_progress: TextureProgressBar
+var _playback_instance: TilBuciInstanceNode
+var _playback_scene := false
+var _playback_timer: Timer
 
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 
+func _exit_tree() -> void:
+	_stop_playback_timer()
+
+
 func setup(setup_id: String, elements: Array, setup_movie: TilBuciMovie,
-		setup_resolver: Callable = Callable()) -> bool:
+		setup_resolver: Callable = Callable(), setup_surface = null) -> bool:
 	interface_id = setup_id
 	movie = setup_movie
 	resolver = setup_resolver
+	surface = setup_surface
+	_stop_playback_timer()
+	_playback_enabled = false
+	_playback_use_progress = false
+	_playback_play = null
+	_playback_pause = null
+	_playback_progress = null
+	_playback_instance = null
+	_playback_scene = false
 	for child in get_children():
 		child.queue_free()
 	_spritemap = null
@@ -42,6 +64,7 @@ func setup(setup_id: String, elements: Array, setup_movie: TilBuciMovie,
 	var background_elements: Array = []
 	var picture_elements: Array = []
 	var text_element: Dictionary = {}
+	var playback_element: Dictionary = {}
 	for entry in elements:
 		if not (entry is Dictionary):
 			continue
@@ -53,9 +76,7 @@ func setup(setup_id: String, elements: Array, setup_movie: TilBuciMovie,
 		elif type == "text":
 			text_element = entry
 		elif type == "playback":
-			TilBuciLog.warning("contraptions",
-					"Playback element belongs to the extended profile",
-					{"interface": interface_id})
+			playback_element = entry
 		else:
 			picture_elements.append(entry)
 
@@ -69,8 +90,12 @@ func setup(setup_id: String, elements: Array, setup_movie: TilBuciMovie,
 			_add_spritemap(entry)
 		else:
 			_add_picture(entry, false)
+	if not playback_element.is_empty():
+		_build_playback(playback_element)
 	if not text_element.is_empty():
 		_add_text(text_element)
+	if _playback_progress != null:
+		add_child(_playback_progress)
 
 	TilBuciLog.info("contraptions", "Interface created", {
 		"id": interface_id,
@@ -80,7 +105,11 @@ func setup(setup_id: String, elements: Array, setup_movie: TilBuciMovie,
 
 
 func element_count() -> int:
-	return get_child_count()
+	var count := 0
+	for child in get_children():
+		if child is Control:
+			count += 1
+	return count
 
 
 func set_text(value: String) -> bool:
@@ -111,13 +140,262 @@ func pause_map() -> bool:
 	return true
 
 
+## --- playback controls ------------------------------------------------------
+
+## Stops the playback link and timer (called when the interface is hidden).
+func stop_playback() -> void:
+	_playback_instance = null
+	_playback_scene = false
+	_stop_playback_timer()
+
+
+## Connects the playback buttons/progress to an instance (video/audio/timed
+## asset), mirroring InterfaceContraption.connectInstance.
+func connect_instance(instance_name: String) -> bool:
+	_stop_playback_timer()
+	_playback_instance = null
+	_playback_scene = false
+	_hide_playback_controls()
+	if not _playback_enabled:
+		return false
+	if surface == null or not surface.has_method("instance_node"):
+		return false
+	var node = surface.instance_node(instance_name)
+	if node == null or not (node is TilBuciInstanceNode):
+		return false
+	_playback_instance = node as TilBuciInstanceNode
+	_check_playback()
+	_start_playback_timer()
+	return true
+
+
+## Connects the playback buttons/progress to the scene playback.
+func connect_scene() -> bool:
+	_stop_playback_timer()
+	_playback_instance = null
+	if not _playback_enabled:
+		return false
+	_playback_scene = true
+	_start_playback_timer()
+	_check_playback()
+	return true
+
+
+func playback_enabled() -> bool:
+	return _playback_enabled
+
+
+func playback_play_button() -> Control:
+	return _playback_play
+
+
+func playback_pause_button() -> Control:
+	return _playback_pause
+
+
+func playback_progress_bar() -> TextureProgressBar:
+	return _playback_progress
+
+
+func playback_instance_connected() -> bool:
+	return _playback_instance != null
+
+
+func playback_scene_connected() -> bool:
+	return _playback_scene
+
+
+## Handles the play/pause image buttons (mouse click or target activation).
+func handle_playback_action(action: String) -> bool:
+	match action:
+		"play":
+			if _playback_instance != null:
+				_playback_instance.play_media()
+			elif _playback_scene and surface != null:
+				surface.play()
+			_set_playback_buttons(true)
+			return true
+		"pause":
+			if _playback_instance != null:
+				_playback_instance.pause_media()
+			elif _playback_scene and surface != null:
+				surface.pause()
+			_set_playback_buttons(false)
+			return true
+	return false
+
+
+func _build_playback(element: Dictionary) -> void:
+	var file_text := TilBuciUtil.to_string_safe(element.get("file", ""), "")
+	var options_text := TilBuciUtil.to_string_safe(element.get("options", ""), "")
+	if file_text.is_empty() or options_text.is_empty():
+		return
+	var parsed_file = JSON.parse_string(file_text)
+	var parsed_options = JSON.parse_string(options_text)
+	var file_data: Dictionary = parsed_file if parsed_file is Dictionary else {}
+	var options_data: Dictionary = (
+		parsed_options if parsed_options is Dictionary else {})
+	var play_file := TilBuciUtil.to_string_safe(file_data.get("play", ""), "")
+	var pause_file := TilBuciUtil.to_string_safe(file_data.get("pause", ""), "")
+	if play_file.is_empty() or pause_file.is_empty():
+		return
+	var play_texture := TilBuciMediaLoader.load_movie_picture(
+		movie, play_file, resolver)
+	var pause_texture := TilBuciMediaLoader.load_movie_picture(
+		movie, pause_file, resolver)
+	if play_texture == null or pause_texture == null:
+		TilBuciLog.warning("contraptions",
+				"Playback interface images unavailable",
+				{"interface": interface_id})
+		return
+	var button_pos := Vector2(
+		TilBuciUtil.to_int(options_data.get("btx", 0), 0),
+		TilBuciUtil.to_int(options_data.get("bty", 0), 0))
+	_playback_play = _make_playback_button(play_texture, "play", button_pos)
+	_playback_pause = _make_playback_button(pause_texture, "pause", button_pos)
+	_playback_pause.visible = false
+	add_child(_playback_play)
+	add_child(_playback_pause)
+	_playback_enabled = true
+	var progress_file := TilBuciUtil.to_string_safe(
+		file_data.get("progress", ""), "")
+	if progress_file.is_empty():
+		return
+	var progress_texture := TilBuciMediaLoader.load_movie_picture(
+		movie, progress_file, resolver)
+	if progress_texture == null:
+		return
+	var progress := TextureProgressBar.new()
+	progress.name = "PlaybackProgress"
+	progress.texture_progress = progress_texture
+	progress.fill_mode = TextureProgressBar.FILL_LEFT_TO_RIGHT
+	progress.nine_patch_stretch = false
+	progress.min_value = 0.0
+	progress.max_value = 1.0
+	progress.step = 0.0
+	progress.value = 0.0
+	progress.position = Vector2(
+		TilBuciUtil.to_int(options_data.get("prx", 0), 0),
+		TilBuciUtil.to_int(options_data.get("pry", 0), 0))
+	progress.size = progress_texture.get_size()
+	progress.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	progress.visible = false
+	_playback_progress = progress
+	_playback_use_progress = true
+
+
+func _make_playback_button(texture: Texture2D, kind: String,
+		pos: Vector2) -> Control:
+	var rect := TextureRect.new()
+	rect.name = "Playback_" + kind
+	rect.texture = texture
+	rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	rect.stretch_mode = TextureRect.STRETCH_SCALE
+	rect.position = pos
+	rect.size = texture.get_size()
+	rect.mouse_filter = Control.MOUSE_FILTER_STOP
+	rect.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	rect.set_meta("tilbuci_playback", kind)
+	rect.set_meta("tilbuci_action", _playback_marker(kind))
+	rect.gui_input.connect(_on_playback_input.bind(kind))
+	return rect
+
+
+func _playback_marker(kind: String) -> String:
+	return "@playback:%s:%s" % [interface_id, kind]
+
+
+func _on_playback_input(event: InputEvent, kind: String) -> void:
+	if event is InputEventMouseButton:
+		var button := event as InputEventMouseButton
+		if button.pressed and button.button_index == MOUSE_BUTTON_LEFT:
+			handle_playback_action(kind)
+
+
+func _start_playback_timer() -> void:
+	_stop_playback_timer()
+	if not is_inside_tree():
+		return
+	_playback_timer = Timer.new()
+	_playback_timer.name = "PlaybackTimer"
+	_playback_timer.wait_time = 1.0
+	_playback_timer.one_shot = false
+	_playback_timer.timeout.connect(_update_playback)
+	add_child(_playback_timer)
+	_playback_timer.start()
+
+
+func _stop_playback_timer() -> void:
+	if _playback_timer != null and is_instance_valid(_playback_timer):
+		_playback_timer.stop()
+		_playback_timer.queue_free()
+	_playback_timer = null
+
+
+func _hide_playback_controls() -> void:
+	if _playback_progress != null:
+		_playback_progress.visible = false
+	if _playback_play != null:
+		_playback_play.visible = false
+	if _playback_pause != null:
+		_playback_pause.visible = false
+
+
+func _set_playback_buttons(playing: bool) -> void:
+	if _playback_play != null:
+		_playback_play.visible = not playing
+	if _playback_pause != null:
+		_playback_pause.visible = playing
+
+
+func _check_playback() -> void:
+	if _playback_instance != null:
+		_set_playback_buttons(_playback_instance.is_media_playing())
+	elif _playback_scene:
+		_set_playback_buttons(surface != null and surface.playing)
+
+
+func _update_playback() -> void:
+	if _playback_use_progress and _playback_progress != null:
+		if _playback_instance != null:
+			if _playback_instance.is_media_playing():
+				_playback_progress.value = _instance_progress()
+				_playback_progress.visible = true
+		elif _playback_scene:
+			_playback_progress.value = _scene_progress()
+			_playback_progress.visible = true
+		else:
+			_playback_progress.visible = false
+	elif _playback_progress != null:
+		_playback_progress.visible = false
+	_check_playback()
+
+
+func _instance_progress() -> float:
+	if _playback_instance == null:
+		return 0.0
+	var total := _playback_instance.media_total_time()
+	if total <= 0.0:
+		return 0.0
+	return clampf(_playback_instance.media_time() / total, 0.0, 1.0)
+
+
+func _scene_progress() -> float:
+	if surface == null or surface.scene == null:
+		return 0.0
+	var count: int = surface.scene.keyframe_count()
+	if count <= 0:
+		return 0.0
+	return clampf(float(surface.current_keyframe) / float(count), 0.0, 1.0)
+
+
 ## --- element builders -------------------------------------------------------
 
 func _add_picture(element: Dictionary, at_origin: bool = false) -> Control:
 	var file := TilBuciUtil.to_string_safe(element.get("file", ""), "")
 	if file.is_empty():
 		return null
-	var texture := TilBuciMediaLoader.load_texture(_picture_path(file))
+	var texture := TilBuciMediaLoader.load_movie_picture(movie, file, resolver)
 	if texture == null:
 		return null
 	var rect := TextureRect.new()
@@ -150,7 +428,7 @@ func _add_spritemap(element: Dictionary) -> Control:
 	if options.size() != 2:
 		TilBuciLog.warning("contraptions", "Invalid interface spritemap", {"interface": interface_id})
 		return null
-	var texture := TilBuciMediaLoader.load_texture(_picture_path(file))
+	var texture := TilBuciMediaLoader.load_movie_picture(movie, file, resolver)
 	if texture == null:
 		return null
 	var display := TilBuciSpritemapDisplay.new()
@@ -262,12 +540,3 @@ func _on_element_exit(action_name: String) -> void:
 	element_hovered.emit(action_name, false)
 
 
-func _picture_path(file: String) -> String:
-	if movie == null:
-		return file
-	var path := movie.media_dir().path_join("picture").path_join(file)
-	if resolver.is_valid():
-		var resolved = resolver.call(path)
-		if resolved is String and not String(resolved).is_empty():
-			return String(resolved)
-	return path

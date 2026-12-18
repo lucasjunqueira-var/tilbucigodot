@@ -54,12 +54,7 @@ func setup(setup_movie: TilBuciMovie, entry: Dictionary,
 	if button_file.is_empty():
 		TilBuciLog.warning("contraptions", "Dflow without a button image", {"id": config.get("id", "")})
 		return false
-	var path := movie.media_dir().path_join("picture").path_join(button_file)
-	if resolver.is_valid():
-		var resolved = resolver.call(path)
-		if resolved is String and not String(resolved).is_empty():
-			path = String(resolved)
-	button_texture = TilBuciMediaLoader.load_texture(path)
+	button_texture = TilBuciMediaLoader.load_movie_picture(movie, button_file, resolver)
 	if button_texture == null:
 		TilBuciLog.warning("contraptions", "Dflow image unavailable", {"file": button_file})
 		return false

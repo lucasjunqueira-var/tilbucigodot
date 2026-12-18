@@ -690,6 +690,12 @@ func play_media() -> bool:
 	# otherwise abort before the sound effect (run() stops on a false result).
 	if payload is PanelContainer:
 		return true
+	if payload is VideoStreamPlayer:
+		var video := payload as VideoStreamPlayer
+		video.paused = false
+		if not video.is_playing():
+			video.play()
+		return true
 	if payload.has_method("play"):
 		payload.call("play")
 		return true
@@ -698,7 +704,10 @@ func play_media() -> bool:
 			(child as AudioStreamPlayer).play()
 			return true
 		if child is VideoStreamPlayer:
-			(child as VideoStreamPlayer).play()
+			var video := child as VideoStreamPlayer
+			video.paused = false
+			if not video.is_playing():
+				video.play()
 			return true
 	return handled
 
@@ -709,6 +718,9 @@ func pause_media() -> bool:
 	if payload == null:
 		return handled
 	if payload is PanelContainer:
+		return true
+	if payload is VideoStreamPlayer:
+		(payload as VideoStreamPlayer).paused = true
 		return true
 	if payload.has_method("pause"):
 		payload.call("pause")
@@ -728,6 +740,9 @@ func stop_media() -> bool:
 	_stop_asset_timer(true)
 	var handled := _asset_time > 0.0 and asset != null and asset.type in TIMED_ASSET_TYPES
 	if payload is PanelContainer:
+		return true
+	if payload is VideoStreamPlayer:
+		(payload as VideoStreamPlayer).stop()
 		return true
 	if payload != null and payload.has_method("stop"):
 		payload.call("stop")
@@ -749,6 +764,9 @@ func is_media_playing() -> bool:
 		return false
 	if payload is TilBuciSpritemapDisplay:
 		return (payload as TilBuciSpritemapDisplay).playing
+	if payload is VideoStreamPlayer:
+		var video := payload as VideoStreamPlayer
+		return video.is_playing() and not video.paused
 	for child in payload.get_children():
 		if child is AudioStreamPlayer:
 			return (child as AudioStreamPlayer).playing
@@ -889,6 +907,42 @@ func seek_media(seconds: int) -> bool:
 			(child as VideoStreamPlayer).stream_position = target
 			return true
 	return false
+
+
+## Current playback time in seconds, mirroring InstanceImage.getTime():
+## timed collection assets count whole seconds on the asset timer and
+## video/audio read the player stream position.
+func media_time() -> float:
+	if asset != null and asset.type in TIMED_ASSET_TYPES:
+		return _asset_elapsed
+	if payload == null:
+		return 0.0
+	if payload is VideoStreamPlayer:
+		return (payload as VideoStreamPlayer).stream_position
+	for child in payload.get_children():
+		if child is VideoStreamPlayer:
+			return (child as VideoStreamPlayer).stream_position
+		if child is AudioStreamPlayer:
+			return (child as AudioStreamPlayer).get_playback_position()
+	return 0.0
+
+
+## Total media time in seconds (InstanceImage.getTotalTime; 1 s fallback).
+func media_total_time() -> float:
+	if asset != null and asset.type in TIMED_ASSET_TYPES:
+		return maxf(1.0, _asset_time)
+	if payload == null:
+		return 1.0
+	if payload is VideoStreamPlayer:
+		return maxf(1.0, (payload as VideoStreamPlayer).get_stream_length())
+	for child in payload.get_children():
+		if child is VideoStreamPlayer:
+			return maxf(1.0,
+					(child as VideoStreamPlayer).get_stream_length())
+		if child is AudioStreamPlayer:
+			var stream := (child as AudioStreamPlayer).stream
+			return maxf(1.0, stream.get_length()) if stream != null else 1.0
+	return 1.0
 
 
 func payload_mouse_ignore(node: Node) -> void:

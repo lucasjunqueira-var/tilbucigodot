@@ -9,6 +9,8 @@ extends RefCounted
 ## The engine is intentionally untyped, so every value coming from it is
 ## annotated explicitly (GDScript cannot infer types across untyped calls).
 
+static var _email_regex: RegEx
+
 var engine
 
 
@@ -77,6 +79,7 @@ func register() -> void:
 		"if.stringset": "action_if_string_set",
 		"if.stringcontains": "action_if_string_contains",
 		"if.stringstartswith": "action_if_string_starts_with",
+		"if.stringemail": "action_if_string_email",
 		"if.stringendswith": "action_if_string_ends_with",
 		"string.switch": "action_string_switch",
 		"string.switchcase": "action_string_switch_case",
@@ -508,6 +511,25 @@ func action_if_string_starts_with(params: Array, events: Dictionary) -> bool:
 
 func action_if_string_ends_with(params: Array, events: Dictionary) -> bool:
 	return _if_string(params, events, func(a, b): return a.ends_with(b))
+
+
+## Mirrors StringStatic.validateEmail in the Haxe player: a loose check that
+## only requires at least one non-newline character before and after "@"
+## (.+@.+). It is not a full e-mail address validation.
+func action_if_string_email(params: Array, events: Dictionary) -> bool:
+	if params.is_empty() or not events.has("then"):
+		return false
+	if _is_email_like(engine.resolve_string(params[0])):
+		return engine.run_event(events, "then")
+	return engine.run_event(events, "else")
+
+
+func _is_email_like(value: String) -> bool:
+	if _email_regex == null:
+		_email_regex = RegEx.new()
+		if _email_regex.compile(".+@.+") != OK:
+			return false
+	return _email_regex.search(value) != null
 
 
 func action_if_string_set(params: Array, events: Dictionary) -> bool:

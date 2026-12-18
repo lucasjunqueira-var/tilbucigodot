@@ -43,10 +43,7 @@
       "ignored_actions": [
         "analytics.event"
       ],
-      "extended_actions": [
-        "contraption.interfacepbinstance",
-        "contraption.interfacepbscene"
-      ]
+      "extended_actions": []
     },
     "godot-extended": {
       "description": "Profile with the optional features enabled. Unsupported actions are reported as warnings and ignored at runtime instead of blocking the import.",

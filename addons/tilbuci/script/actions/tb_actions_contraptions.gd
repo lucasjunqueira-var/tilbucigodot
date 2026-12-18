@@ -6,8 +6,8 @@ class_name TilBuciActionsContraptions
 extends RefCounted
 ## Contraption actions supported by the godot-core profile.
 ##
-## Background, cover, menus, forms, interface, music and sound. The playback
-## interface widgets are part of the extended profile and are only logged here.
+## Background, cover, menus, forms, interface (including the playback widget),
+## music and sound.
 
 var engine
 
@@ -24,6 +24,8 @@ func register() -> void:
 		"contraption.coverhide": "action_cover_hide",
 		"contraption.menu": "action_menu",
 		"contraption.menuhide": "action_menu_hide",
+		"contraption.message": "action_message",
+		"contraption.messagehide": "action_message_hide",
 		"contraption.interface": "action_interface",
 		"contraption.interfacehide": "action_interface_hide",
 		"contraption.interfacehideall": "action_interface_hide_all",
@@ -43,8 +45,8 @@ func register() -> void:
 		"contraption.soundpause": "action_sound_pause",
 		"contraption.soundstop": "action_sound_stop",
 		"contraption.soundvolume": "action_sound_volume",
-		"contraption.interfacepbinstance": "action_playback_extended",
-		"contraption.interfacepbscene": "action_playback_extended",
+		"contraption.interfacepbinstance": "action_interface_pbinstance",
+		"contraption.interfacepbscene": "action_interface_pbscene",
 		"contraption.showloading": "action_loading_ignored",
 		"contraption.hideloading": "action_loading_ignored",
 	}
@@ -75,6 +77,33 @@ func action_cover(params: Array, _events: Dictionary) -> bool:
 
 func action_cover_hide(_params: Array, _events: Dictionary) -> bool:
 	engine.surface.hide_cover()
+	return true
+
+
+## --- message ----------------------------------------------------------------
+
+## contraption.message: message id, text, "label;label;..." options and int
+## variable; the "select" events run after storing the zero-based option index.
+## The message stays open until contraption.messagehide (or a scene change).
+func action_message(params: Array, events: Dictionary) -> bool:
+	if params.size() < 4:
+		return false
+	var message_id: String = engine.resolve_string(params[0])
+	var message_text: String = engine.resolve_string(params[1])
+	# parse_text mirrors the Haxe parseString and avoids warning when the list
+	# starts with "$" (each label is parsed again by the overlay).
+	var raw_options: String = engine.parse_text(params[2])
+	var labels: Array = []
+	for part in raw_options.split(";"):
+		labels.append(String(part))
+	var variable: String = engine.resolve_string(params[3])
+	var select_actions = events.get("select", null) if events != null else null
+	return engine.surface.show_message(message_id, message_text, labels,
+		variable, select_actions)
+
+
+func action_message_hide(_params: Array, _events: Dictionary) -> bool:
+	engine.surface.hide_message()
 	return true
 
 
@@ -162,6 +191,21 @@ func action_interface_pause(params: Array, _events: Dictionary) -> bool:
 	if params.is_empty():
 		return false
 	return engine.surface.pause_interface_animation(engine.resolve_string(params[0]))
+
+
+func action_interface_pbinstance(params: Array, _events: Dictionary) -> bool:
+	if params.size() < 2:
+		return false
+	return engine.surface.connect_interface_instance(
+		engine.resolve_string(params[0]),
+		engine.resolve_string(params[1]))
+
+
+func action_interface_pbscene(params: Array, _events: Dictionary) -> bool:
+	if params.is_empty():
+		return false
+	return engine.surface.connect_interface_scene(
+		engine.resolve_string(params[0]))
 
 
 ## --- forms ------------------------------------------------------------------
@@ -257,12 +301,7 @@ func action_sound_volume(params: Array, _events: Dictionary) -> bool:
 	return true
 
 
-## --- extended profile (registered so the list keeps running) ----------------
-
-func action_playback_extended(_params: Array, _events: Dictionary) -> bool:
-	TilBuciLog.warning("script", "Playback interface requires the godot-extended profile")
-	return true
-
+## --- ignored profile helpers -------------------------------------------------
 
 func action_loading_ignored(_params: Array, _events: Dictionary) -> bool:
 	TilBuciLog.info("script", "Loading icon has no effect on the Godot host")
