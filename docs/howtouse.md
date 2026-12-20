@@ -1,20 +1,23 @@
 # TilBuci Player - How to use
 
-Plays TilBuci movie ZIPs in Godot 4.4+. For internals, see `howitworks.md`.
+Plays TilBuci movie ZIPs in Godot 4.4+. For internals, see [howitworks.md](howitworks.md).
 
 ## Install
 
 1. Copy `addons/tilbuci` to the project root (`res://addons/tilbuci`), or install
-   **TilBuci Player** from AssetLib.
+   **TilBuci Player** from AssetLib (hopefully soon).
 2. Enable **TilBuci Player** in **Project > Project Settings > Plugins**.
 3. Use the new **Project** menu items:
    - **TilBuci: import movie (.zip)...**
    - **TilBuci: list imported movies**
    - **TilBuci: validate imported movies**
 
-The add-on is pure GDScript (no GDExtension). Media must be: pictures
-PNG/JPG/JPEG/WebP/SVG; audio MP3/OGG/WAV; video Ogg Theora (`.ogv`, or a Theora
-file with any extension); fonts TTF/OTF/WOFF/WOFF2. There is no transcoding.
+## Example tutorials
+
+In this repository, you will find two tutorials on how to use TilBuciSurface:
+
+- [dialogue.md](dialogue.md) => importing a movie exported from TilBuci as a new project in Godot
+- [isometric.md](isometric.md) => adding a movie from TilBuci as an interface to an existing game project
 
 ## Project settings
 
@@ -43,14 +46,6 @@ movies_dir="res://tilbuci/movies"
    - `runs_with_warnings`: confirm to import, cancel to remove it.
    - `blocked`: refused and removed.
 3. Note the movie `id` (declared in `movie.json`) for the surface.
-
-Imported movies are project assets stored under `res://tilbuci/movies/<movie_id>/`
-inside the project (or `tilbuci/movies_dir`). Copying the project folder copies
-the movies. Importing a ZIP whose movie id is already imported reuses the
-existing files without rewriting them (`reused` in the report); run
-**import movie** again to reimport and replace the movie. The report shows 16
-lines; the full report goes to **Output**. Use **list imported movies** and
-**validate imported movies** to inspect the movies or re-run the check.
 
 ```gdscript
 var result := TilBuciImportFlow.run(zip_path, "godot-extended", true, true)
@@ -95,26 +90,6 @@ func _ready() -> void:
 | `input_capture_mode` | `normal` | keyboard/gamepad routing: `normal`, `capture` or `capture_pass` |
 | `click_through` | `false` | empty areas pass clicks to controls behind |
 | `allow_host_calls` | `true` | allows `system.calljs` host callbacks |
-
-`movie.json.highlight` (a colour such as `"0xFF9900"`) draws a glow around
-instances that have a click action while the mouse hovers them or the target
-passes over them. Leave it empty to disable the glow.
-
-An instance `alttext` (scene keyframe) shows a popup when the mouse or the
-target hovers it. The popup uses `movie.json.theme` `headerFillColor` for the
-background and `headerFontSize` / `headerTextColor` for the text; a dark tooltip
-style is used when those entries are absent.
-
-Paragraph text that overflows its instance box is clipped without a scrollbar;
-use the `instance.scroll*` actions to scroll the content.
-
-When the movie shows the target, arrows/d-pad/left stick move it (taps glide one
-step, holding continues after 0.35 s and diagonals keep the same total speed).
-Space/gamepad A activates whatever is under the target: a dragged instance, form
-field/button, message option, menu option, interface element or scene instance.
-The mouse and the target both feed `hover_changed`, the `highlight` glow and the
-`alttext` popup; target hover takes priority when both rest on different
-instances.
 
 ## Keyboard and gamepad capture
 
@@ -208,21 +183,6 @@ Add a **TilBuciSurface3D** (`Node3D`) and set `movie_id` or `zip_path`.
 
 It forwards keyboard and joypad input and exposes `load_movie_id`, `load_zip`,
 `run`, `register_host_call`, `tilbuci_*` and `push_pointer_at(hit_global, pressed)`.
-
-## Export
-
-1. Import the movie in the editor. Its files live under `res://tilbuci/movies/`
-   and are part of the project.
-2. Set `autoload_movie_id` (recommended) or call `load_movie_id()`.
-   `autoload_movie_zip` / `load_zip()` can reuse a movie already imported into
-   the project, but cannot extract a new one from the read-only `res://` in an
-   exported game.
-3. `user://` is only used for local data/saves and must be writable on the
-   target platform.
-
-No manual export filter is needed: the add-on export plug-in packs raw videos
-(`.ogv` and Theora `.mp4`) automatically; JSON, pictures, audio and fonts use
-Godot's resources.
 
 ## Troubleshooting
 
