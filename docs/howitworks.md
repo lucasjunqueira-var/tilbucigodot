@@ -11,7 +11,7 @@ addons/tilbuci/
   plugin.cfg / plugin.gd       editor plug-in and tool menu
   core/                        logging, easing and small utilities
   fonts/                       embedded OTF families
-  import/                      ZIP importer, import flow and validators
+  import/                      ZIP importer, import flow, validators and export plug-in
   instances/                   instance node, payload factory and displays
   media/                       media loader and font resolver
   model/                       movie data model and repository
@@ -31,23 +31,46 @@ movies and validate imported movies. The active compatibility profile comes
 from `ProjectSettings` `tilbuci/profile` (`godot-core` by default). Blocked
 movies are rejected; movies with warnings require confirmation. Dialog output is
 capped to avoid oversized windows while the full report goes to the Output log.
+After an import the editor filesystem is rescanned so the new assets are
+imported and listed.
+
+### Movie assets
+
+Imported movies are project assets stored under `res://tilbuci/movies/<movie_id>/`
+(`ProjectSettings` `tilbuci/movies_dir` changes the root; the folder falls back
+to a digest prefix when the movie id is missing or unsafe). Copying the project
+folder copies the movies, and exports ship them with the game.
+
+Each import writes `tilbuci_import.json` (`digest`, `files`, `imported_at`,
+`movie_dir`, `movie_id`, `source_zip`). Importing a ZIP whose movie id is already
+imported reuses the existing folder without rewriting files (`reused = true`);
+an explicit reimport replaces it (the editor menu passes `reimport = true`),
+while `load_zip()` uses `reimport = false` and reuses an existing project copy.
+In an exported game `res://` is read-only: a new import fails with
+`root_read_only`, so movies must be imported in the editor before export.
+
+`import/export_plugin.gd` registers the `TilBuciRawMovies` `EditorExportPlugin`.
+It walks the movie root and calls `add_file(path, bytes, false)` for every file
+where `ResourceLoader.exists()` is false, skipping `.import` and `.uid` sidecars.
+Raw Ogg Theora videos (`.ogv` and misnamed `.mp4`) are packed automatically;
+JSON, pictures, audio and fonts use Godot's imported resources.
 
 `import/import_flow.gd` chains:
 
-1. `movie_importer.gd` — opens the ZIP with `ZIPReader`, writes files to
-   `user://tilbuci/movies/<digest16>/`, blocks path escapes and writes
-   `tilbuci_import.json` (`digest`, `files`, `imported_at`, `movie_dir`,
-   `movie_id`, `source_zip`). The first 16 hex chars of the ZIP SHA-256 make
-   repeated imports idempotent.
+1. `movie_importer.gd` — opens the ZIP with `ZIPReader`, blocks path escapes,
+   extracts to the project movie folder and writes the manifest (or reuses the
+   existing import).
 2. `movie_validator.gd` — walks every action list in the movie and checks each
    action against the profile (blocked, extended, warning or allowed).
 3. `media_validator.gd` — scans media folders and classifies files (accepted,
    refused, ignored or unknown).
 
-`ImportFlow` returns `ok`, `stage`, `status` (`runs`, `runs_with_warnings` or
-`blocked`), `profile`, `movie_id`, `movie_dir`, `report`, `lines`, `removed` and
-`error`. `TilBuciMovieRepository` indexes `user://tilbuci/movies` by movie id,
-caches parsed movies and registers imports made at runtime.
+`ImportFlow.run(zip, profile, accept_warnings, remove_rejected, reimport)`
+returns `ok`, `stage`, `status` (`runs`, `runs_with_warnings` or `blocked`),
+`profile`, `movie_id`, `movie_dir`, `report`, `lines`, `removed`, `reused` and
+`error`. `TilBuciMovieRepository` indexes the movie root by movie id, keeps the
+newest import when a movie was imported more than once, caches parsed movies and
+registers runtime imports with `register()`.
 
 ### Profiles and media policy
 
@@ -85,7 +108,9 @@ shown in a non-blocking notice overlay.
 `model/` mirrors the movie files:
 
 - `TilBuciMovie` (`movie.json`): metadata, screen, timing, origin, animation,
-  inputs, named actions, fonts, `scstart`/`acstart`, lazy scenes/collections.
+  `highlight` (parsed colour; empty or invalid disables the glow), `theme`
+  JSON, inputs, named actions, fonts, `scstart`/`acstart`, lazy
+  scenes/collections.
 - `TilBuciScene`: keyframes, navigation, decision flow, `loop` and `staticsc`.
 - `TilBuciCollection`, `TilBuciAsset`, `TilBuciInstanceDef`, `TilBuciLayout`:
   media entries, layout per orientation and per-instance properties.
@@ -129,6 +154,7 @@ surface point back to movie coordinates, undoing letterbox and scene pan/zoom.
 | zoom | 2900 | `instance.zoom` overlay |
 | input | 2950 | native inputs, forms, inline controls (below target) |
 | target | 3000 | keyboard/gamepad crosshair |
+| alt text | 3200 | instance `alttext` popup (mouse or target hover) |
 | notices | 3500 | profile notices |
 | accessibility | 4000 | filter shader overlay |
 
@@ -136,7 +162,10 @@ surface point back to movie coordinates, undoing letterbox and scene pan/zoom.
 
 `load_movie_id()` or `load_zip()` opens a movie; `load_movie()` clears timers,
 instances, audio, contraptions and history, builds the repository models and
-loads the start scene. `goto_scene()` stops the keyframe timer, hides panels
+loads the start scene. `load_zip()` imports the ZIP with `reimport = false` and
+registers the project folder, so a movie already imported under `res://` is
+reused; exported games can only open movies imported before export because the
+PCK is read-only. `goto_scene()` stops the keyframe timer, hides panels
 (menu, message, form, dflow, zoom), applies keyframe 0 and runs `scstart`, then
 `acstart`. A new keyframe returns the movie to playing state.
 
@@ -163,6 +192,31 @@ collection timers/actions, clicks, hover, drag, zoom, text layers, audio/video
 playback and layout tweens. `TilBuciSpritemapDisplay` and `TilBuciShapeDisplay`
 render those asset types natively.
 
+`movie.json.highlight` (a colour such as `"0xFF9900"`; empty or invalid disables
+it) enables a glow around instances that have a click action. The colour is
+parsed into `TilBuciMovie.highlight_color`. Mouse and target hover are tracked
+separately; `TilBuciInstanceNode` creates a highlight overlay
+(`runtime/tb_highlight.gd`) attached as a deferred sibling in the scene world
+that follows the instance rectangle and draws a soft outer halo. The glow stays
+on while either source hovers the instance and clears on mouse exit, target
+leave/hide and scene changes.
+
+An instance `alttext` (scene keyframe) shows a popup through the alt text
+overlay (`runtime/tb_alt_text_overlay.gd`, managed by the surface on the alt
+text layer) when the mouse or the target hovers it. The native `tooltip_text` is
+left empty to avoid a second popup. The popup follows the instance rectangle,
+uses `movie.json.theme` `headerFillColor` (background), `headerFontSize` and
+`headerTextColor` (text) and falls back to a dark tooltip style when those
+entries are absent. Mouse and target sources combine like the highlight, target
+hover wins when both point to different instances, and
+`accessibility.setdescription` updates an open popup immediately. `clear()` and
+scene/instance removal hide the popup and reset the popup theme.
+
+Paragraph assets use a `RichTextLabel` whose overflow scrollbar is hidden by
+`TilBuciInstanceFactory.hide_scrollbar()` (empty styleboxes on the internal
+`VScrollBar`, collapsing its width to zero). Text that does not fit is clipped
+to the instance box while `instance.scroll*` keeps moving the content.
+
 ## 4. Input and target
 
 `movie.json.inputs` maps movie input names (`keyup`, `keydown`, `keyleft`,
@@ -171,9 +225,28 @@ movie actions. The surface handles keyboard, mouse, gamepad d-pad/buttons and
 analog sticks; sticks fire on edge crossings with a `0.5` dead zone. Only one
 live surface receives keyboard/joypad focus at a time (`set_focus()`).
 
+`input_capture_mode` (exported on `TilBuciSurface`) chooses the keyboard/gamepad
+priority of the focused surface. `normal` keeps Godot's default pipeline
+(`_unhandled_input`). `capture` handles every key/joypad event in `_input` and
+calls `set_input_as_handled()`, blocking later input stages, GUI, shortcuts and
+scene handlers. `capture_pass` handles the event in `_input` without consuming
+it and marks it so the surface's own `_unhandled_input` skips it, while the rest
+of the scene still receives it. Input dialogs, inline inputs and forms keep
+receiving keys through the movie viewport even in `capture` mode, and
+`accept_gamepad` still decides whether joypad events map to movie inputs.
+Input callbacks run in reverse tree order, so nodes that handle `_input` before
+the surface in tree order can still see the event. Capture affects event
+propagation only: nodes that poll `Input.is_action_pressed()` or other global
+`Input` state still read the device.
+
 `TilBuciTarget` is a screen-space crosshair on the target layer. Movement uses
 arrows/d-pad/sticks (step = smallest screen dimension / 64, scaled by
-`target_speed`); the trigger button activates what is under it:
+`target_speed`). A press glides one step and holding moves continuously after
+the 0.35 s repeat delay, both at the Haxe step rate (one step every 70 ms)
+instead of jumping between grid positions. Combined held directions move
+diagonally at the same total speed (normalized), and adding or removing one
+direction keeps the running delay. The trigger button activates what is under
+it:
 
 1. a dragged instance is released;
 2. form fields/buttons and inline inputs (focus or button press);
@@ -181,6 +254,11 @@ arrows/d-pad/sticks (step = smallest screen dimension / 64, scaled by
 4. an open menu option;
 5. interface elements;
 6. scene instances.
+
+The hover check also runs when the target moves, so `action_over`,
+`hover_changed`, the `highlight` glow and the alt text popup update as soon as
+the target passes over an instance (the timer still repeats the check every
+0.5 s).
 
 Panels map to the `_menu_` target graphic and interfaces to `_interface_`.
 `click_through = true` releases empty areas to Godot controls behind the
@@ -240,16 +318,21 @@ arguments are dropped and `allow_host_calls = false` blocks delivery.
 
 ## 6. Media and fonts
 
-`TilBuciMediaLoader` loads files directly from `user://` (outside `res://`):
+`TilBuciMediaLoader` loads files from the imported movie folder (project
+assets under `res://tilbuci/movies` by default):
 
-- textures via `Image.load_from_file()` + `ImageTexture`;
-- audio via `AudioStreamMP3`, `AudioStreamOggVorbis` or `AudioStreamWAV`;
-- fonts via `FontFile.load_dynamic_font()`;
-- video via `VideoStreamTheora`;
-- pictures from `media/picture` via the shared `resolve_picture_path()` /
+- for `res://` pictures, audio and fonts it uses `ResourceLoader` when Godot
+  has an imported resource; otherwise it builds them from raw files
+  (`Image.load_from_file()` + `ImageTexture`, `AudioStreamMP3` /
+  `AudioStreamOggVorbis` / `AudioStreamWAV` and `FontFile.load_dynamic_font()`),
+  which also covers custom roots and folders ignored by the editor;
+- video uses `VideoStreamTheora` (or an imported `VideoStream` resource) with
+  the lookup order above;
+- pictures from `media/picture` go through the shared `resolve_picture_path()` /
   `load_movie_picture()` helpers, which apply the movie path resolver.
 
-All kinds are cached by path; textures have a byte-accounted LRU budget
+`path_exists()` accepts raw files and imported resources. All kinds are cached
+by path; textures have a byte-accounted LRU budget
 (`tilbuci/texture_cache_mb`, default 512 MB, 0 disables eviction).
 `cache_stats()`, `set_texture_budget()` and `clear_cache()` expose diagnostics
 and control. `TilBuciFonts` resolves movie fonts, falling back to the four
@@ -271,6 +354,7 @@ embedded families for known names or Godot's default font.
 | dflow | `TilBuciDflowOverlay` | flow buttons on the last keyframe |
 | zoom | `TilBuciZoomOverlay` | `instance.zoom` curtain and fitted media |
 | target | `TilBuciTarget` | crosshair and navigation |
+| alt text | alt text overlay (`runtime/tb_alt_text_overlay.gd`) | instance `alttext` popup on mouse or target hover |
 | notices | `TilBuciNoticeOverlay` | profile notices |
 | accessibility | `TilBuciAccessibilityDisplay` | viewport shader overlay |
 
@@ -304,7 +388,8 @@ bridge, `tilbuci_getinfo()` and `register_host_call()`.
 
 Exported properties: `autoload_movie_zip`, `autoload_movie_id`,
 `orientation_mode`, `show_profile_notices`, `accept_gamepad`, `target_speed`,
-`allow_host_calls`, `draw_movie_background` and `click_through`.
+`input_capture_mode`, `allow_host_calls`, `draw_movie_background` and
+`click_through`.
 
 `TilBuciSurface3D` renders a surface into a `QuadMesh` with `quad_size`,
 `render_size`, `auto_size_from_movie`, `transparent_background`, `invert_y`,
@@ -315,8 +400,15 @@ Exported properties: `autoload_movie_zip`, `autoload_movie_id`,
 
 | Path | Content |
 |---|---|
-| `user://tilbuci/movies/<digest16>/` | extracted movie and `tilbuci_import.json` |
+| `res://tilbuci/movies/<movie_id>/` | imported movie assets and `tilbuci_import.json` |
 | `user://tilbuci/data/<movie_id>/*.json` | local data, saved states and quick states |
+
+Imported movies are project assets (the root is configurable with
+`tilbuci/movies_dir`). The export plug-in packs raw videos (`.ogv` and misnamed
+Theora `.mp4`) and other non-resource files under that root automatically;
+pictures, audio, fonts and JSON use Godot's imported resources. Changing the
+source ZIP does not modify an existing import; use the editor's explicit
+reimport to replace it.
 
 Local JSON keeps the web player value format (`n`, `t`, `v`); state files store
 variables, scene id and keyframe.
@@ -327,7 +419,7 @@ to listeners (`add_listener`, `entries`, `entries_by_severity`, `last_entry`,
 `clear`). Errors use `push_error` and warnings use `push_warning`.
 
 Stable `load_failed`/import codes include `zip_not_found`, `zip_open_failed:N`,
-`zip_empty`, `movie_json_missing`, `movie_json_invalid`, `movie_not_found:<id>`,
-`start_scene_missing:<id>`, `scene_not_found:<id>`, `keyframe_out_of_range:N`,
-`no_movie`, `movie_null` and the import statuses `profile_runs_with_warnings`
-and `profile_blocked`.
+`zip_empty`, `movie_json_missing`, `movie_json_invalid`, `root_read_only`,
+`movie_not_found:<id>`, `start_scene_missing:<id>`, `scene_not_found:<id>`,
+`keyframe_out_of_range:N`, `no_movie`, `movie_null` and the import statuses
+`profile_runs_with_warnings` and `profile_blocked`.

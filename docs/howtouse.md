@@ -24,6 +24,7 @@ file with any extension); fonts TTF/OTF/WOFF/WOFF2. There is no transcoding.
 profile="godot-core"
 log_level="info"
 texture_cache_mb=512
+movies_dir="res://tilbuci/movies"
 ```
 
 - `profile`: `godot-core` (strict) or `godot-extended` (unsupported actions
@@ -31,6 +32,8 @@ texture_cache_mb=512
   import in both profiles.
 - `log_level`: `debug`, `info`, `warning`, `error` or `none`.
 - `texture_cache_mb`: texture cache budget; `0` disables eviction.
+- `movies_dir`: project folder that stores imported movies (default
+  `res://tilbuci/movies`).
 
 ## Import a movie
 
@@ -41,16 +44,20 @@ texture_cache_mb=512
    - `blocked`: refused and removed.
 3. Note the movie `id` (declared in `movie.json`) for the surface.
 
-The ZIP is extracted to `user://tilbuci/movies/<digest>/`. `user://` is per
-project name, so import again after renaming or moving the project. The report
-shows 16 lines; the full report goes to **Output**. Use **list imported movies**
-and **validate imported movies** to inspect the repository or re-run the check.
+Imported movies are project assets stored under `res://tilbuci/movies/<movie_id>/`
+inside the project (or `tilbuci/movies_dir`). Copying the project folder copies
+the movies. Importing a ZIP whose movie id is already imported reuses the
+existing files without rewriting them (`reused` in the report); run
+**import movie** again to reimport and replace the movie. The report shows 16
+lines; the full report goes to **Output**. Use **list imported movies** and
+**validate imported movies** to inspect the movies or re-run the check.
 
 ```gdscript
 var result := TilBuciImportFlow.run(zip_path, "godot-extended", true, true)
-# result.ok, result.status, result.movie_id, result.lines
+# result.ok, result.status, result.movie_id, result.reused, result.lines
+# pass true as the 5th argument to reimport an existing movie
 
-var report := TilBuciMovieImporter.import_zip(zip_path)  # extract only
+var report := TilBuciMovieImporter.import_zip(zip_path)  # extract/reuse only
 ```
 
 ## Add a surface
@@ -79,21 +86,62 @@ func _ready() -> void:
 | Property | Default | Effect |
 |---|---|---|
 | `autoload_movie_id` | empty | loads this imported movie on ready |
-| `autoload_movie_zip` | empty | imports and plays this ZIP on ready |
+| `autoload_movie_zip` | empty | imports (when writable) and plays this ZIP on ready |
 | `orientation_mode` | `auto` | `auto`, `horizontal` or `vertical` |
 | `draw_movie_background` | `true` | `false` keeps the surface transparent |
 | `show_profile_notices` | `true` | shows notices for refused media/actions |
 | `accept_gamepad` | `true` | maps joypad buttons/sticks to movie inputs |
-| `target_speed` | `2.0` | target movement speed multiplier |
+| `target_speed` | `2.0` | smooth target speed multiplier (diagonals keep the same total speed) |
+| `input_capture_mode` | `normal` | keyboard/gamepad routing: `normal`, `capture` or `capture_pass` |
 | `click_through` | `false` | empty areas pass clicks to controls behind |
 | `allow_host_calls` | `true` | allows `system.calljs` host callbacks |
 
+`movie.json.highlight` (a colour such as `"0xFF9900"`) draws a glow around
+instances that have a click action while the mouse hovers them or the target
+passes over them. Leave it empty to disable the glow.
+
+An instance `alttext` (scene keyframe) shows a popup when the mouse or the
+target hovers it. The popup uses `movie.json.theme` `headerFillColor` for the
+background and `headerFontSize` / `headerTextColor` for the text; a dark tooltip
+style is used when those entries are absent.
+
+Paragraph text that overflows its instance box is clipped without a scrollbar;
+use the `instance.scroll*` actions to scroll the content.
+
+When the movie shows the target, arrows/d-pad/left stick move it (taps glide one
+step, holding continues after 0.35 s and diagonals keep the same total speed).
+Space/gamepad A activates whatever is under the target: a dragged instance, form
+field/button, message option, menu option, interface element or scene instance.
+The mouse and the target both feed `hover_changed`, the `highlight` glow and the
+`alttext` popup; target hover takes priority when both rest on different
+instances.
+
+## Keyboard and gamepad capture
+
+`input_capture_mode` controls keyboard/gamepad priority for the focused surface:
+
+| Value | Effect |
+|---|---|
+| `normal` | Godot's default event routing (default). |
+| `capture` | Handles keyboard/gamepad first in `_input` and consumes them, so GUI, shortcuts and `_unhandled_input` in the rest of the scene do not receive them. |
+| `capture_pass` | Handles them first but lets the event continue to the rest of the scene. |
+
+Dialogs, inline inputs and forms inside the movie keep receiving keys. Capture
+runs at `_input`, so nodes that handle `_input` before the surface in tree order
+can still see the event; nodes that poll `Input.is_action_pressed()` directly
+are unaffected.
+
+```gdscript
+surface.input_capture_mode = TilBuciSurface.INPUT_CAPTURE_BLOCK
+```
+
 ## Playback and host API
 
-Start with `load_movie_id(id)`, `load_zip(path)` (imports and plays immediately,
-without profile validation) or `load_movie(movie)`. A successful load emits
-`movie_loaded`; failures emit `load_failed` with a stable reason. Loading methods
-also return `true`/`false`.
+Start with `load_movie_id(id)`, `load_zip(path)` (imports the ZIP into the project
+when writable without profile validation and reuses an existing import; an
+exported game can only reuse a movie already imported in the editor) or
+`load_movie(movie)`. A successful load emits `movie_loaded`; failures emit
+`load_failed` with a stable reason. Loading methods also return `true`/`false`.
 
 Signals: `movie_loaded(id)`, `scene_changed(id)`, `keyframe_changed(index)`,
 `instance_activated(name)`, `hover_changed(name, hovered)`,
@@ -163,17 +211,25 @@ It forwards keyboard and joypad input and exposes `load_movie_id`, `load_zip`,
 
 ## Export
 
-1. Put the movie ZIP in the project (e.g. `res://movies/my_movie.zip`)
-   and include it under **Filters to export non-resource files/folders**.
-2. Set `autoload_movie_zip` to that `res://` path, or call `load_zip()` /
-   `TilBuciMovieImporter.import_zip()` at runtime.
-3. Make sure `user://` is writable on the target platform.
+1. Import the movie in the editor. Its files live under `res://tilbuci/movies/`
+   and are part of the project.
+2. Set `autoload_movie_id` (recommended) or call `load_movie_id()`.
+   `autoload_movie_zip` / `load_zip()` can reuse a movie already imported into
+   the project, but cannot extract a new one from the read-only `res://` in an
+   exported game.
+3. `user://` is only used for local data/saves and must be writable on the
+   target platform.
+
+No manual export filter is needed: the add-on export plug-in packs raw videos
+(`.ogv` and Theora `.mp4`) automatically; JSON, pictures, audio and fonts use
+Godot's resources.
 
 ## Troubleshooting
 
 | Symptom | Fix |
 |---|---|
-| `movie_not_found:<id>` | Import the ZIP in this project (`user://` is per project name). |
+| `movie_not_found:<id>` | Import the ZIP in this project; imported movies live under `res://tilbuci/movies`. |
+| `root_read_only` | Import the movie in the editor before exporting; exported `res://` is read-only. |
 | Gray window or surface at 40x40 | Use a `Control` root and set both root and surface to **Full Rect** (or give the surface an explicit size). |
 | Black screen | The surface has no size, or `draw_movie_background` is `false` with nothing behind it. |
 | `profile_blocked` | Use `godot-extended` for unsupported actions, or fix unsupported media. |
@@ -181,6 +237,6 @@ It forwards keyboard and joypad input and exposes `load_movie_id`, `load_zip`,
 | Plugin menu missing | `plugin.cfg` must be at `res://addons/tilbuci/plugin.cfg`; restart the editor. |
 | Keyboard/joypad ignored | Call `set_focus()`; only one surface receives input. |
 | Action does nothing | Unsupported by the host; listen to `action_failed`. |
-| Movie missing in export | Include the ZIP as a non-resource file and ensure `user://` is writable. |
+| Movie missing in export | Import it before exporting; the addon export plug-in packs raw videos automatically. |
 
 TilBuci Player 0.1.0 - Mozilla Public License 2.0.
