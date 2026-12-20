@@ -1,10 +1,10 @@
 # TilBuci Player for Godot
 
-This addon allows for the import of movies created in TilBuci (tilbuci.com.br) into projects built using the Godot engine (version 4.4 or later).
+This addon allows for the import of movies created in TilBuci ([tilbuci.com.br](https://tilbuci.com.br)) into projects built using the Godot engine (version 4.4 or later).
 
 ## Installation
 
-### From the Asset Library (soon)
+### From the Asset Library (hopefully soon)
 
 1. Open the **AssetLib** tab in the Godot editor.
 2. Search for **TilBuci Player** and install it.
@@ -34,6 +34,10 @@ add_child(surface)
 surface.load_movie_id("my_movie")
 ```
 
+## Tutorials
+
+Check the **docs** folder for examples on how to convert your TilBuci movie into a Godot project, as well as how to use a TilBuci movie to add an interface to an existing game project.
+
 ## License
 
 TilBuci Player is licensed under the **Mozilla Public License 2.0**. See
@@ -42,4 +46,4 @@ notice.
 
 ## Version
 
-0.1.0
+We are at version 0.1.0. Consider this software to be in an alpha stage. Please use the issues section of this repository to report bugs and provide suggestions.
