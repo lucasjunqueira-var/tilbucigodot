@@ -2,6 +2,10 @@
 
 This addon allows for the import of movies created in TilBuci ([tilbuci.com.br](https://tilbuci.com.br)) into projects built using the Godot engine (version 4.4 or later).
 
+## Tutorials
+
+Check the **docs** folder for examples on how to convert your TilBuci movie into a Godot project ([dialogue.md](docs/dialogue.md)), as well as how to use a TilBuci movie to add an interface to an existing game project ([dialogue.md](docs/isometric.md)).
+
 ## Installation
 
 ### From the Asset Library (hopefully soon)
@@ -33,10 +37,6 @@ surface.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 add_child(surface)
 surface.load_movie_id("my_movie")
 ```
-
-## Tutorials
-
-Check the **docs** folder for examples on how to convert your TilBuci movie into a Godot project, as well as how to use a TilBuci movie to add an interface to an existing game project.
 
 ## License
 
