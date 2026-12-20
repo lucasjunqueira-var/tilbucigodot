@@ -69,10 +69,11 @@ var _asset_elapsed := 0.0
 var _asset_playing: bool = false
 ## Mirrors InstanceImage._playOnLoad: false when a keyframe/action paused it.
 var _play_on_load: bool = true
-## Asset id last loaded from the keyframe definition. Runtime collection changes
-## (slideshow next/previous) update `asset` but not this id, so the periodic
-## keyframe reload does not reset the slideshow (Haxe compares the definition
-## path with InstanceImage._path, which asset changes do not modify).
+## Asset id last loaded from the keyframe definition. Runtime content changes
+## (slideshow next/previous, narrative dialogue expressions) update `asset` but
+## not this id, so the periodic keyframe reload keeps that content (Haxe
+## compares the definition path with InstanceImage._path, which asset changes
+## do not modify).
 var _keyframe_asset_id := ""
 ## Running collection content transition (old payload leaving, new entering).
 var _transition_tween: Tween
@@ -642,16 +643,21 @@ func _write_string_and_apply(prop: String, value: String) -> bool:
 ## Replaces the asset and rebuilds the payload when it actually changed.
 ## Keyframes can reuse the same instance name with a different asset (the
 ## solarsystem "about" panel does this), so the payload cannot be kept.
-func set_asset(new_asset: TilBuciAsset) -> bool:
+## `new_collection` is the keyframe definition collection; it is applied only
+## when the definition asset changes.
+func set_asset(new_asset: TilBuciAsset,
+		new_collection: TilBuciCollection = null) -> bool:
 	var new_id := new_asset.id if new_asset != null else ""
 	var changed := _keyframe_asset_id != new_id \
 		or asset == null or new_asset == null or asset.type != new_asset.type
 	if not changed:
-		# Same definition asset: keep the asset currently displayed by the
-		# collection (the slideshow may have advanced past the keyframe asset).
+		# Same definition asset: keep the content currently displayed (the
+		# slideshow or a narrative expression may have changed it).
 		return false
 	_keyframe_asset_id = new_id
 	asset = new_asset
+	if new_collection != null:
+		collection = new_collection
 	# Haxe InstanceImage.load() updates _playOnLoad only when the definition
 	# asset changes; a periodic keyframe reload must not resume a paused asset.
 	_play_on_load = definition.play
@@ -666,6 +672,22 @@ func set_asset(new_asset: TilBuciAsset) -> bool:
 ## Changes the collection asset with the collection transition (right/left/top/
 ## bottom/alpha over collection.time), like InstanceImage.next()/previous().
 func load_asset(asset_id: String) -> bool:
+	return _switch_asset(asset_id, 0)
+
+
+## Runtime content change from another collection (narrative dialogue
+## expressions), mirroring InstanceImage.loadCollectionAsset(). The keyframe
+## definition tracking stays untouched, so a keyframe reload keeps the content.
+func load_collection_asset(collection_id: String, asset_id: String) -> bool:
+	if movie == null or collection_id.is_empty() or asset_id.is_empty():
+		return false
+	var target_collection := movie.collection(collection_id)
+	if target_collection == null or target_collection.asset(asset_id) == null:
+		return false
+	if collection != null and collection.id == collection_id \
+			and asset != null and asset.id == asset_id:
+		return true
+	collection = target_collection
 	return _switch_asset(asset_id, 0)
 
 

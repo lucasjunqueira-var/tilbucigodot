@@ -176,12 +176,6 @@ var _dialogue_folder: String = ""
 var _dialogue: Dictionary = {}
 var _diag_last_col: String = ""
 var _diag_last_asset: String = ""
-## Scene/keyframe where the dialogue was last applied. A periodic keyframe
-## reload reapplies it only there, so it never leaks into other scenes that
-## reuse the same instance names (the Haxe player keeps the payload when the
-## asset path is unchanged).
-var _diag_scene: String = ""
-var _diag_keyframe: int = -1
 var _diag_speech: AudioStreamPlayer
 var notices: TilBuciNoticeOverlay
 var _notice_keys: Dictionary = {}
@@ -1469,10 +1463,6 @@ func _show_dialogue(start_speech: bool = true) -> void:
 	var line = lines[index]
 	if not (line is Dictionary):
 		return
-	# Remember where the dialogue is applied: only a rebuild of this exact
-	# scene/keyframe should reapply it.
-	_diag_scene = scene.id if scene != null else ""
-	_diag_keyframe = current_keyframe
 	# Text (InstanceImage.setText -> ParagraphImage.parseString).
 	var text_instance := TilBuciUtil.to_string_safe(_dialogue.get("insttext", ""), "")
 	if not text_instance.is_empty():
@@ -1513,23 +1503,12 @@ func _apply_dialogue_expression(character_id: String, asset_id: String) -> void:
 	var node := _instance_node(instance_name)
 	if node == null:
 		return
-	if asset_id.is_empty() or character_id.is_empty() or narrative == null or movie == null:
+	var collection_id := ""
+	if not asset_id.is_empty() and not character_id.is_empty() and narrative != null:
+		collection_id = narrative.char_collection(character_id)
+	if collection_id.is_empty() or not node.load_collection_asset(collection_id, asset_id):
 		node.set_bool_prop("visible", false)
 		return
-	var collection_id := narrative.char_collection(character_id)
-	if collection_id.is_empty():
-		node.set_bool_prop("visible", false)
-		return
-	var collection := movie.collection(collection_id)
-	if collection == null:
-		node.set_bool_prop("visible", false)
-		return
-	var expression := collection.asset(asset_id)
-	if expression == null:
-		node.set_bool_prop("visible", false)
-		return
-	node.collection = collection
-	node.set_asset(expression)
 	node.set_bool_prop("visible", true)
 	_diag_last_col = collection_id
 	_diag_last_asset = asset_id
@@ -2637,8 +2616,6 @@ func _reset_dialogue() -> void:
 	_dialogue_folder = ""
 	_diag_last_col = ""
 	_diag_last_asset = ""
-	_diag_scene = ""
-	_diag_keyframe = -1
 
 
 func _reset_contraptions() -> void:
@@ -2939,13 +2916,12 @@ func _build_keyframe(index: int, animate: bool) -> void:
 				node.pause_media()
 		else:
 			node.definition = definition
-			node.collection = _resolve_collection(definition)
 			node.movie = movie
 			node.media_resolver = Callable(engine, "resolve_media_path")
 			node.text_parser = Callable(engine, "parse_text")
 			node.easing_name = animation_mode
 			node.apply_layout(definition.layout(_current_orientation()), layout_time if animate else 0.0)
-			node.set_asset(asset)
+			node.set_asset(asset, _resolve_collection(definition))
 			node.set_unfocused(focus_mode_enabled and not _def_focus(definition))
 			node.set_alt_text(definition.alt_text)
 			node.refresh_highlight()
@@ -2959,13 +2935,6 @@ func _build_keyframe(index: int, animate: bool) -> void:
 					_hide_zoom_overlay()
 			_instances.erase(existing)
 	_queue_instance_sort()
-	# A periodic keyframe reload rebuilds the assets; keep the dialogue text,
-	# navigation and character expression applied (without restarting speech).
-	# Only for the scene/keyframe where the dialogue is active: another scene
-	# can reuse the same instance names and must show its own design content.
-	if not _dialogue.is_empty() and scene.id == _diag_scene \
-			and index == _diag_keyframe:
-		_show_dialogue(false)
 	_refresh_dflow()
 
 
