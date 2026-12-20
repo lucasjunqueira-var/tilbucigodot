@@ -19,11 +19,11 @@ const STATUS_BLOCKED := "blocked"
 
 
 ## Returns: ok, stage, status, profile, movie_id, movie_dir, report, lines,
-## removed, error.
+## removed, reused, error.
 static func run(zip_path: String, profile_name: String = "", accept_warnings: bool = false,
-		remove_rejected: bool = true) -> Dictionary:
+		remove_rejected: bool = true, reimport: bool = false) -> Dictionary:
 	var profile := resolve_profile(profile_name)
-	var import_report := Importer.import_zip(zip_path)
+	var import_report := Importer.import_zip(zip_path, "", reimport)
 	if not bool(import_report.get("ok", false)):
 		return {
 			"ok": false,
@@ -32,6 +32,7 @@ static func run(zip_path: String, profile_name: String = "", accept_warnings: bo
 			"profile": profile,
 			"error": String(import_report.get("error", "")),
 			"import": import_report,
+			"reused": false,
 			"lines": PackedStringArray(),
 		}
 
@@ -53,6 +54,7 @@ static func run(zip_path: String, profile_name: String = "", accept_warnings: bo
 		"report": validation,
 		"lines": TilBuciMovieValidator.summary_lines(validation),
 		"removed": removed,
+		"reused": bool(import_report.get("reused", false)),
 		"error": "" if accepted else "profile_" + status,
 	}
 

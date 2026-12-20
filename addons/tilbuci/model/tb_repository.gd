@@ -10,16 +10,15 @@ extends RefCounted
 ## id, so the host registers available movies and the repository resolves them.
 
 const Importer := preload("res://addons/tilbuci/import/movie_importer.gd")
-const DEFAULT_ROOT := "user://tilbuci/movies"
 
-var root: String = DEFAULT_ROOT
+var root: String = ""
 var _dirs: Dictionary = {}
 var _movies: Dictionary = {}
 var _scanned: bool = false
 
 
-func _init(root_path: String = DEFAULT_ROOT) -> void:
-	root = root_path
+func _init(root_path: String = "") -> void:
+	root = root_path if not root_path.is_empty() else Importer.default_root()
 
 
 ## Scans the repository and indexes movie id -> folder. When the same movie id
@@ -34,7 +33,7 @@ func scan() -> int:
 		var movie_dir := String(manifest.get("movie_dir", ""))
 		if movie_id.is_empty() or movie_dir.is_empty():
 			continue
-		if not DirAccess.dir_exists_absolute(ProjectSettings.globalize_path(movie_dir)):
+		if not DirAccess.dir_exists_absolute(movie_dir):
 			TilBuciLog.warning("repository", "Imported movie folder does not exist",
 					{"movie_dir": movie_dir})
 			continue

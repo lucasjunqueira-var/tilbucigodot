@@ -31,6 +31,8 @@ var time: float = 1.0
 var origin: String = "center"
 var animation: String = "linear"
 var highlight: String = ""
+## Parsed movie.json "highlight" colour (transparent = disabled).
+var highlight_color: Color = Color(0.0, 0.0, 0.0, 0.0)
 var loading_icon: String = ""
 var encrypted: bool = false
 var fonts: Array = []
@@ -86,6 +88,7 @@ static func load_from_dir(movie_dir: String) -> TilBuciMovie:
 	movie.origin = TilBuciUtil.to_string_safe(data.get("origin", "center"), "center")
 	movie.animation = TilBuciUtil.to_string_safe(data.get("animation", "linear"), "linear")
 	movie.highlight = TilBuciUtil.to_string_safe(data.get("highlight", ""), "")
+	movie.highlight_color = _parse_highlight_color(data.get("highlight", ""))
 	movie.loading_icon = TilBuciUtil.to_string_safe(data.get("loadingic", ""), "")
 	movie.encrypted = TilBuciUtil.to_bool(data.get("encrypted", false), false)
 	movie.fonts = TilBuciUtil.to_array(data.get("fonts", []))
@@ -121,6 +124,25 @@ static func load_from_dir(movie_dir: String) -> TilBuciMovie:
 
 func media_dir() -> String:
 	return dir.path_join("media")
+
+
+## True when movie.json defines a usable highlight colour.
+func has_highlight() -> bool:
+	return highlight_color.a > 0.0
+
+
+## Haxe parses movie.json.highlight with Std.parseInt() and passes the integer
+## to GlowFilter; empty or invalid values disable the highlight.
+static func _parse_highlight_color(value) -> Color:
+	if value == null:
+		return Color(0.0, 0.0, 0.0, 0.0)
+	if value is String and String(value).strip_edges().is_empty():
+		return Color(0.0, 0.0, 0.0, 0.0)
+	var parsed := TilBuciUtil.parse_color(value, Color(0.0, 0.0, 0.0, 0.0))
+	if parsed.a <= 0.0:
+		return Color(0.0, 0.0, 0.0, 0.0)
+	parsed.a = 1.0
+	return parsed
 
 
 func scene_path(scene_id: String) -> String:

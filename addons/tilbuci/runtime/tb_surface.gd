@@ -25,11 +25,18 @@ signal action_failed(action_name: String, reason: String)
 signal external_called(callback_name: String, args: Array)
 
 const Importer := preload("res://addons/tilbuci/import/movie_importer.gd")
+const AltTextOverlay := preload("res://addons/tilbuci/runtime/tb_alt_text_overlay.gd")
 
 const ORIENTATION_AUTO := "auto"
 const ORIENTATION_HORIZONTAL := "horizontal"
 const ORIENTATION_VERTICAL := "vertical"
 const ORIENTATION_MODES := [ORIENTATION_AUTO, ORIENTATION_HORIZONTAL, ORIENTATION_VERTICAL]
+## Keyboard/gamepad capture modes for the input_capture_mode property.
+const INPUT_CAPTURE_NORMAL := "normal"
+const INPUT_CAPTURE_BLOCK := "capture"
+const INPUT_CAPTURE_PASS := "capture_pass"
+const INPUT_CAPTURE_MODES := [INPUT_CAPTURE_NORMAL, INPUT_CAPTURE_BLOCK,
+	INPUT_CAPTURE_PASS]
 ## Analog stick dead zone used to turn axes into directional inputs.
 const GAMEPAD_AXIS_THRESHOLD := 0.5
 ## Layer order, top to bottom: target > input/forms > inventory/battle >
@@ -55,9 +62,12 @@ const LAYER_ZOOM := 2900
 ## below the target, so the target can be drawn and pass over them.
 const LAYER_INPUT := 2950
 const LAYER_TARGET := 3000
+## Alt text popup sits above the target and below the profile notices.
+const LAYER_ALTTEXT := 3200
 const LAYER_NOTICES := 3500
 const LAYER_ACCESSIBILITY := 4000
-## Held-input repeat for the target: initial delay and interval between steps.
+## Held-input repeat for the target: initial delay and the time one step takes.
+## The same time gives the glide speed for single steps and continuous movement.
 const TARGET_REPEAT_DELAY := 0.35
 const TARGET_REPEAT_INTERVAL := 0.07
 
@@ -81,6 +91,17 @@ const TARGET_REPEAT_INTERVAL := 0.07
 ## Multiplier for the target's held movement (repeat delay/interval). 1.0 keeps
 ## the Haxe timing; 2.0 makes the target move twice as fast while a key is held.
 @export_range(0.25, 8.0, 0.25) var target_speed: float = 2.0
+## Keyboard/gamepad input priority:
+## "normal" keeps Godot's default routing;
+## "capture" handles the event before the scene and blocks it;
+## "capture_pass" handles it before the scene but lets the scene receive it too.
+@export_enum("normal", "capture", "capture_pass")
+var input_capture_mode: String = INPUT_CAPTURE_NORMAL:
+	set(value):
+		var normalized := value if value in INPUT_CAPTURE_MODES else INPUT_CAPTURE_NORMAL
+		if input_capture_mode == normalized:
+			return
+		input_capture_mode = normalized
 ## Lets the movie reach host callbacks registered with register_host_call().
 @export var allow_host_calls: bool = true
 ## When true (default) movie.screen.bgcolor fills the surface. When false the
@@ -164,6 +185,9 @@ var _diag_keyframe: int = -1
 var _diag_speech: AudioStreamPlayer
 var notices: TilBuciNoticeOverlay
 var _notice_keys: Dictionary = {}
+## Alt text popup shown when the mouse or target hovers an instance.
+var alt_text_overlay
+var _alt_text_active: Array = []
 ## Native input dialogs and inline inputs used by the input.* actions.
 var input_overlay: TilBuciInputOverlay
 ## axis -> last direction (-1, 0, 1) to fire analog inputs only on edges.
@@ -207,6 +231,8 @@ var _zoomed_node: TilBuciInstanceNode
 var _target: TilBuciTarget
 var _target_visible: bool = false
 var _target_step: int = 8
+## Logical position the smooth target movement is heading to.
+var _target_goal: Vector2 = Vector2.ZERO
 var _target_timer: Timer
 var _target_over: String = ""
 var _target_definition: Dictionary = {}
@@ -523,6 +549,8 @@ func load_movie(loaded: TilBuciMovie) -> bool:
 	movie = loaded
 	if input_overlay != null:
 		input_overlay.set_theme_json(movie.theme)
+	if alt_text_overlay != null:
+		alt_text_overlay.set_theme_json(movie.theme)
 	animation_mode = movie.animation
 	_refresh_movie_background()
 	contraptions = TilBuciContraptions.load_from_file(loaded.dir.path_join("contraptions.json"))
@@ -766,6 +794,9 @@ func clear() -> void:
 		engine.clear_all_timers()
 	_reset_contraptions()
 	clear_notices()
+	_hide_alt_text_popup()
+	if alt_text_overlay != null:
+		alt_text_overlay.set_theme_json("")
 	if input_overlay != null:
 		input_overlay.clear()
 		input_overlay.set_theme_json("")
@@ -1771,10 +1802,11 @@ func show_target() -> void:
 	_target_step = maxi(1, roundi(
 		minf(logical.x, logical.y) / 64.0 * maxf(0.25, target_speed)))
 	_target_visible = true
-	_target.set_logical_position(logical * 0.5)
+	_target_goal = logical * 0.5
+	_target.set_logical_position(_target_goal)
 	_target.modulate.a = 1.0
 	_target.set_active(true)
-	_target_over = ""
+	_clear_target_hover()
 	_target_repeat_direction = ""
 	_target_repeat_elapsed = 0.0
 	_target_repeat_ready = false
@@ -1788,7 +1820,7 @@ func hide_target() -> void:
 	if _target != null and is_instance_valid(_target):
 		_target.set_active(false)
 	_stop_target_timer()
-	_target_over = ""
+	_clear_target_hover()
 	_target_repeat_direction = ""
 	_target_repeat_elapsed = 0.0
 	_target_repeat_ready = false
@@ -1814,107 +1846,166 @@ func target_step() -> int:
 	return _target_step
 
 
-## Moves the target one step in the movie area (target navigation).
+## Starts a smooth one-step target move while keeping the Haxe step size.
+## The direction may combine two tokens with "+" (for example "up+right").
 func move_target(direction: String) -> bool:
 	if not _target_visible or _target == null:
 		return false
 	var logical := Vector2(logical_size())
-	var position := _target.logical_position
-	match direction:
-		"up":
-			if position.y <= 0.0:
-				return false
-			position.y -= float(_target_step)
-		"down":
-			if position.y >= logical.y:
-				return false
-			position.y += float(_target_step)
-		"left":
-			if position.x <= 0.0:
-				return false
-			position.x -= float(_target_step)
-		"right":
-			if position.x >= logical.x:
-				return false
-			position.x += float(_target_step)
-		_:
-			return false
-	_target.set_logical_position(Vector2(
-		clampf(position.x, 0.0, logical.x),
-		clampf(position.y, 0.0, logical.y)
-	))
-	_move_dragged_with_target()
+	var vector := _target_direction_vector(direction)
+	if vector.is_zero_approx():
+		return false
+	var goal := _target_goal + vector * float(_target_step)
+	goal = Vector2(
+		clampf(goal.x, 0.0, logical.x),
+		clampf(goal.y, 0.0, logical.y))
+	if goal.is_equal_approx(_target_goal):
+		return false
+	_target_goal = goal
 	return true
 
 
-## Repeats target movement while a direction stays held. Called from _process
-## with the direction polled from keyboard/d-pad/analog; host tools may call it
-## directly to drive the repeat without a physical device.
+## Advances target motion and held-key repeat. Called from _process with the
+## direction polled from keyboard/d-pad/analog; host tools may call it directly.
+## Two directions joined with "+" (for example "up+right") move diagonally.
 func update_target_repeat(direction: String, delta: float) -> void:
 	if not _target_visible:
 		_target_repeat_direction = ""
 		_target_repeat_elapsed = 0.0
 		_target_repeat_ready = false
 		return
-	if direction != _target_repeat_direction:
-		# The key/button event already moved one step; arm the delay.
-		_target_repeat_direction = direction
+	if direction.is_empty():
+		_target_repeat_direction = ""
 		_target_repeat_elapsed = 0.0
 		_target_repeat_ready = false
+		_advance_target_glide(delta)
 		return
-	if direction.is_empty():
+	if direction != _target_repeat_direction:
+		# The key/button event already started the one-step glide; keep the
+		# current delay when a second direction is added or removed.
+		_target_repeat_direction = direction
+	var remaining := maxf(0.0, delta)
+	if _target_repeat_ready:
+		_target_goal = _target.logical_position
+		if remaining > 0.0:
+			_advance_target_hold(direction, remaining)
 		return
-	_target_repeat_elapsed += delta
-	if not _target_repeat_ready:
-		if _target_repeat_elapsed < TARGET_REPEAT_DELAY:
-			return
-		_target_repeat_ready = true
-		_target_repeat_elapsed = 0.0
-		move_target(direction)
+	var delay_remaining := maxf(0.0, TARGET_REPEAT_DELAY - _target_repeat_elapsed)
+	var used := minf(remaining, delay_remaining)
+	_advance_target_glide(used)
+	_target_repeat_elapsed += used
+	remaining -= used
+	if _target_repeat_elapsed < TARGET_REPEAT_DELAY - 0.00001:
 		return
-	if _target_repeat_elapsed < TARGET_REPEAT_INTERVAL:
+	_target_repeat_ready = true
+	_target_repeat_elapsed = 0.0
+	_target_goal = _target.logical_position
+	if remaining > 0.0:
+		_advance_target_hold(direction, remaining)
+
+
+## Unit vector for a direction string ("up", "right", "up+right", ...).
+## Diagonals are normalized so they keep the same speed as straight moves.
+func _target_direction_vector(direction: String) -> Vector2:
+	var result := Vector2.ZERO
+	for part in direction.split("+", false):
+		match part.strip_edges():
+			"up":
+				result.y -= 1.0
+			"down":
+				result.y += 1.0
+			"left":
+				result.x -= 1.0
+			"right":
+				result.x += 1.0
+	if result.length_squared() > 1.0:
+		result = result.normalized()
+	return result
+
+
+## Speed in logical pixels per second for both the one-step glide and the
+## continuous movement while a direction is held.
+func _target_move_speed() -> float:
+	return float(_target_step) / TARGET_REPEAT_INTERVAL
+
+
+func _advance_target_glide(delta: float) -> void:
+	if delta <= 0.0 or _target == null:
 		return
-	_target_repeat_elapsed -= TARGET_REPEAT_INTERVAL
-	move_target(direction)
+	var current := _target.logical_position
+	var difference := _target_goal - current
+	if difference.is_zero_approx():
+		return
+	var travel := _target_move_speed() * delta
+	if difference.length() <= travel:
+		_set_target_motion_position(_target_goal)
+	else:
+		_set_target_motion_position(current + difference.normalized() * travel)
+
+
+func _advance_target_hold(direction: String, delta: float) -> void:
+	if delta <= 0.0 or _target == null:
+		return
+	var vector := _target_direction_vector(direction)
+	if vector.is_zero_approx():
+		return
+	var position := _target.logical_position
+	position += vector * _target_move_speed() * delta
+	_set_target_motion_position(position)
+	_target_goal = _target.logical_position
+
+
+func _set_target_motion_position(position: Vector2) -> void:
+	var logical := Vector2(logical_size())
+	_target.set_logical_position(Vector2(
+		clampf(position.x, 0.0, logical.x),
+		clampf(position.y, 0.0, logical.y)
+	))
+	_move_dragged_with_target()
 
 
 func _process(delta: float) -> void:
 	if not _target_visible:
 		return
+	var before := _target.logical_position if _target != null else Vector2.ZERO
 	update_target_repeat(_held_target_direction(), delta)
+	if _target != null and not _target.logical_position.is_equal_approx(before):
+		_check_target_over()
 
 
-## Currently held navigation direction ("" when none).
+## Currently held navigation direction ("" when none), combining opposite axes
+## so up+right (or d-pad/analog equivalents) moves diagonally.
 func _held_target_direction() -> String:
-	if Input.is_key_pressed(KEY_UP):
-		return "up"
-	if Input.is_key_pressed(KEY_DOWN):
-		return "down"
-	if Input.is_key_pressed(KEY_LEFT):
-		return "left"
-	if Input.is_key_pressed(KEY_RIGHT):
-		return "right"
-	if not accept_gamepad:
-		return ""
-	var pads := Input.get_connected_joypads()
-	if pads.is_empty():
-		return ""
-	var device: int = pads[0]
-	if Input.is_joy_button_pressed(device, JOY_BUTTON_DPAD_UP):
-		return "up"
-	if Input.is_joy_button_pressed(device, JOY_BUTTON_DPAD_DOWN):
-		return "down"
-	if Input.is_joy_button_pressed(device, JOY_BUTTON_DPAD_LEFT):
-		return "left"
-	if Input.is_joy_button_pressed(device, JOY_BUTTON_DPAD_RIGHT):
-		return "right"
-	var axis_x := Input.get_joy_axis(device, JOY_AXIS_LEFT_X)
-	var axis_y := Input.get_joy_axis(device, JOY_AXIS_LEFT_Y)
-	if absf(axis_y) >= GAMEPAD_AXIS_THRESHOLD:
-		return "down" if axis_y > 0.0 else "up"
-	if absf(axis_x) >= GAMEPAD_AXIS_THRESHOLD:
-		return "right" if axis_x > 0.0 else "left"
-	return ""
+	var up := Input.is_key_pressed(KEY_UP)
+	var down := Input.is_key_pressed(KEY_DOWN)
+	var left := Input.is_key_pressed(KEY_LEFT)
+	var right := Input.is_key_pressed(KEY_RIGHT)
+	if accept_gamepad:
+		var pads := Input.get_connected_joypads()
+		if not pads.is_empty():
+			var device: int = pads[0]
+			up = up or Input.is_joy_button_pressed(device, JOY_BUTTON_DPAD_UP)
+			down = down or Input.is_joy_button_pressed(device, JOY_BUTTON_DPAD_DOWN)
+			left = left or Input.is_joy_button_pressed(device, JOY_BUTTON_DPAD_LEFT)
+			right = right or Input.is_joy_button_pressed(device, JOY_BUTTON_DPAD_RIGHT)
+			var axis_x := Input.get_joy_axis(device, JOY_AXIS_LEFT_X)
+			var axis_y := Input.get_joy_axis(device, JOY_AXIS_LEFT_Y)
+			if absf(axis_y) >= GAMEPAD_AXIS_THRESHOLD:
+				if axis_y > 0.0:
+					down = true
+				else:
+					up = true
+			if absf(axis_x) >= GAMEPAD_AXIS_THRESHOLD:
+				if axis_x > 0.0:
+					right = true
+				else:
+					left = true
+	var parts := PackedStringArray()
+	if up != down:
+		parts.append("up" if up else "down")
+	if left != right:
+		parts.append("left" if left else "right")
+	return "+".join(parts)
 
 
 ## Positions the target in movie coordinates, showing it when needed.
@@ -1924,10 +2015,11 @@ func set_target_position(position: Vector2) -> void:
 	if _target == null:
 		return
 	var logical := Vector2(logical_size())
-	_target.set_logical_position(Vector2(
+	_target_goal = Vector2(
 		clampf(position.x, 0.0, logical.x),
 		clampf(position.y, 0.0, logical.y)
-	))
+	)
+	_target.set_logical_position(_target_goal)
 	_move_dragged_with_target()
 
 
@@ -2389,12 +2481,21 @@ func _check_target_over(force: bool = false) -> void:
 		_apply_target_graphic(over)
 	if over == _target_over and not force:
 		return
-	var previous := "" if force else _target_over
+	var previous := _target_over
 	_target_over = over
-	if not previous.is_empty() and previous != "_interface_" and previous != "_menu_":
-		_on_instance_hover(previous, false)
+	if not previous.is_empty() and previous != over \
+			and previous != "_interface_" and previous != "_menu_":
+		_on_instance_hover(previous, false, "target")
 	if not over.is_empty() and over != "_interface_" and over != "_menu_":
-		_on_instance_hover(over, true)
+		_on_instance_hover(over, true, "target")
+
+
+## Clears the instance currently under the target (hide, show reset, scene swap).
+func _clear_target_hover() -> void:
+	var previous := _target_over
+	_target_over = ""
+	if not previous.is_empty() and previous != "_interface_" and previous != "_menu_":
+		_on_instance_hover(previous, false, "target")
 
 
 func _load_target_definition(definition: Dictionary) -> bool:
@@ -2444,7 +2545,7 @@ func _target_texture(file: String) -> Texture2D:
 		movie, file, _media_resolver())
 	if resolved.is_empty():
 		return null
-	if not FileAccess.file_exists(resolved):
+	if not TilBuciMediaLoader.path_exists(resolved):
 		TilBuciLog.warning("target", "Missing target image", {"path": resolved})
 		return null
 	return TilBuciMediaLoader.load_texture(resolved)
@@ -2705,6 +2806,12 @@ func _build_nodes() -> void:
 	_viewport.add_child(_target)
 	_target.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
+	alt_text_overlay = AltTextOverlay.new()
+	alt_text_overlay.name = "AltTextLayer"
+	alt_text_overlay.z_index = LAYER_ALTTEXT
+	_viewport.add_child(alt_text_overlay)
+	alt_text_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+
 	input_overlay = TilBuciInputOverlay.new()
 	input_overlay.name = "InputOverlay"
 	input_overlay.z_index = LAYER_INPUT
@@ -2816,6 +2923,7 @@ func _build_keyframe(index: int, animate: bool) -> void:
 			node = TilBuciInstanceNode.new()
 			node.activated.connect(_on_instance_activated)
 			node.hover_changed.connect(_on_instance_hover)
+			node.alt_text_popup_changed.connect(_on_instance_alt_text_popup)
 			node.order_changed.connect(_queue_instance_sort)
 			node.asset_action_requested.connect(_on_instance_asset_action)
 			node.collection = _resolve_collection(definition)
@@ -2839,6 +2947,8 @@ func _build_keyframe(index: int, animate: bool) -> void:
 			node.apply_layout(definition.layout(_current_orientation()), layout_time if animate else 0.0)
 			node.set_asset(asset)
 			node.set_unfocused(focus_mode_enabled and not _def_focus(definition))
+			node.set_alt_text(definition.alt_text)
+			node.refresh_highlight()
 	for existing in _instances.keys():
 		if not kept.has(String(existing)):
 			var stale: TilBuciInstanceNode = _instances[existing]
@@ -2975,7 +3085,7 @@ func _media_issue(definition: TilBuciInstanceDef, asset: TilBuciAsset) -> String
 		return "Media without a file in instance '%s'" % definition.name
 	var path := TilBuciInstanceFactory.media_path(movie, asset,
 			TilBuciInstanceFactory.ASSET_VARIANT, _media_resolver())
-	if not FileAccess.file_exists(path):
+	if not TilBuciMediaLoader.path_exists(path):
 		return "Missing media: %s" % relative
 	# The extension alone is not trusted: some movies ship Ogg Theora under a
 	# ".mp4" name, and a sibling ".ogv" companion is accepted as a fallback
@@ -3002,13 +3112,61 @@ func _on_instance_activated(instance_name: String, _local_position: Vector2) -> 
 		engine.run(node.definition.action, true)
 
 
-func _on_instance_hover(instance_name: String, hovered: bool) -> void:
-	hover_changed.emit(instance_name, hovered)
+func _on_instance_hover(instance_name: String, hovered: bool,
+		source: String = "mouse") -> void:
 	var node := _instance_node(instance_name)
+	# Mouse and target hover are tracked separately so the highlight and the
+	# alt text popup stay on while either source is over the instance.
+	if node != null:
+		if source == "target":
+			node.set_target_hovered(hovered)
+		else:
+			node.set_mouse_hovered(hovered)
+	hover_changed.emit(instance_name, hovered)
 	if node == null or engine == null or node.definition == null or not hovered:
 		return
 	if not TilBuciActionList.is_empty(node.definition.action_over):
 		engine.run(node.definition.action_over, true)
+
+
+func _on_instance_alt_text_popup(instance_name: String, visible: bool) -> void:
+	if alt_text_overlay == null:
+		return
+	var node := _instance_node(instance_name)
+	if visible and node != null and node.is_alt_text_hovered():
+		if not _alt_text_active.has(node):
+			_alt_text_active.append(node)
+	else:
+		if node != null:
+			_alt_text_active.erase(node)
+	_prune_alt_text_active()
+	if _alt_text_active.is_empty():
+		alt_text_overlay.hide_popup()
+		return
+	alt_text_overlay.show_for(_alt_text_choice())
+
+
+func _prune_alt_text_active() -> void:
+	for index in range(_alt_text_active.size() - 1, -1, -1):
+		var candidate = _alt_text_active[index]
+		if not is_instance_valid(candidate) \
+				or not candidate.is_alt_text_hovered():
+			_alt_text_active.remove_at(index)
+
+
+## Target hover wins over mouse hover when both point to different instances.
+func _alt_text_choice() -> TilBuciInstanceNode:
+	for index in range(_alt_text_active.size() - 1, -1, -1):
+		var candidate: TilBuciInstanceNode = _alt_text_active[index]
+		if candidate.is_target_hovered():
+			return candidate
+	return _alt_text_active.back() as TilBuciInstanceNode
+
+
+func _hide_alt_text_popup() -> void:
+	_alt_text_active.clear()
+	if alt_text_overlay != null:
+		alt_text_overlay.hide_popup()
 
 
 ## A collection asset whose end action is a script (anything other than
@@ -3113,7 +3271,48 @@ func dispatch_input_event(event_name: String) -> bool:
 	return engine.run_named_action(action_name)
 
 
+## Handles keyboard/gamepad at the _input stage when input_capture_mode gives
+## the surface priority. Returns true when the event belongs to the surface
+## (blocked or marked so _unhandled_input does not process it twice).
+func _handle_priority_keyboard_gamepad(event: InputEvent) -> bool:
+	if input_capture_mode == INPUT_CAPTURE_NORMAL or not _input_focused:
+		return false
+	if not (event is InputEventKey or event is InputEventJoypadButton
+			or event is InputEventJoypadMotion):
+		return false
+	if event.has_meta("tilbuci_priority_input"):
+		return true
+	event.set_meta("tilbuci_priority_input", true)
+	var block := input_capture_mode == INPUT_CAPTURE_BLOCK
+	if event is InputEventKey:
+		var key := event as InputEventKey
+		if _input_overlay_uses_keyboard():
+			# Dialogs and inline/form fields live inside the movie viewport:
+			# forward the key so normal handling still works when the main
+			# event is blocked below.
+			if block and _viewport != null:
+				_viewport.push_input(key, true)
+		else:
+			_handle_key(key, false)
+	elif event is InputEventJoypadButton and accept_gamepad:
+		_handle_joypad_button(event as InputEventJoypadButton, false)
+	elif event is InputEventJoypadMotion and accept_gamepad:
+		_handle_joypad_motion(event as InputEventJoypadMotion, false)
+	if block:
+		get_viewport().set_input_as_handled()
+	return true
+
+
+func _input_overlay_uses_keyboard() -> bool:
+	if input_overlay == null:
+		return false
+	return input_overlay.dialog_visible() or input_overlay.has_inline_inputs() \
+			or input_overlay.has_form()
+
+
 func _unhandled_input(event: InputEvent) -> void:
+	if event.has_meta("tilbuci_priority_input"):
+		return
 	if event is InputEventKey:
 		_handle_key(event as InputEventKey)
 	elif accept_gamepad and event is InputEventJoypadButton:
@@ -3181,30 +3380,41 @@ func dispatch_gamepad_motion(axis: int, value: float) -> bool:
 	return dispatch_input_event(event_name)
 
 
-func _handle_joypad_button(event: InputEventJoypadButton) -> void:
+func _handle_joypad_button(event: InputEventJoypadButton,
+		consume: bool = true) -> bool:
 	if input_overlay != null and input_overlay.dialog_visible():
 		if event.pressed:
 			if event.button_index == JOY_BUTTON_A:
 				input_overlay.confirm_dialog()
 			elif event.button_index == JOY_BUTTON_B:
 				input_overlay.cancel_dialog()
-		get_viewport().set_input_as_handled()
-		return
+		if consume:
+			get_viewport().set_input_as_handled()
+		return true
 	if not event.pressed:
-		return
+		return false
 	if dispatch_gamepad_button(event.button_index):
-		get_viewport().set_input_as_handled()
+		if consume:
+			get_viewport().set_input_as_handled()
+		return true
+	return false
 
 
-func _handle_joypad_motion(event: InputEventJoypadMotion) -> void:
+func _handle_joypad_motion(event: InputEventJoypadMotion,
+		consume: bool = true) -> bool:
 	if input_overlay != null and input_overlay.dialog_visible():
-		return
+		return false
 	if dispatch_gamepad_motion(event.axis, event.axis_value):
-		get_viewport().set_input_as_handled()
+		if consume:
+			get_viewport().set_input_as_handled()
+		return true
+	return false
 
 
 ## Tracks the instance drag until the pointer button is released.
 func _input(event: InputEvent) -> void:
+	if _handle_priority_keyboard_gamepad(event):
+		return
 	if input_overlay != null and input_overlay.dialog_visible():
 		return
 	# click_through routes the pointer manually: when it reaches interactive
@@ -3347,21 +3557,26 @@ func _clear_click_through_hover() -> void:
 	_clickthrough_hover = null
 
 
-func _handle_key(event: InputEventKey) -> void:
+func _handle_key(event: InputEventKey, consume: bool = true) -> bool:
 	if event.has_meta("tilbuci_input_dialog"):
-		return
+		return false
 	if input_overlay != null and input_overlay.dialog_visible():
 		if input_overlay.handle_key_event(event):
 			event.set_meta("tilbuci_input_dialog", true)
-			get_viewport().set_input_as_handled()
-		return
+			if consume:
+				get_viewport().set_input_as_handled()
+			return true
+		return false
 	if not event.pressed or event.echo:
-		return
+		return false
 	var event_name := key_event_name(event)
 	if event_name.is_empty():
-		return
+		return false
 	if dispatch_input_event(event_name):
-		get_viewport().set_input_as_handled()
+		if consume:
+			get_viewport().set_input_as_handled()
+		return true
+	return false
 
 
 ## Maps a key to the TilBuci input name used in movie.json.

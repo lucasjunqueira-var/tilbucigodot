@@ -19,11 +19,13 @@ const MENU_VALIDATE := "TilBuci: validate imported movies"
 const MAX_DIALOG_LINES := 16
 const Importer := preload("res://addons/tilbuci/import/movie_importer.gd")
 const ImportFlow := preload("res://addons/tilbuci/import/import_flow.gd")
+const ExportPlugin := preload("res://addons/tilbuci/import/export_plugin.gd")
 
 var _dialog: EditorFileDialog
 var _report: AcceptDialog
 var _confirm: ConfirmationDialog
 var _pending: Dictionary = {}
+var _export_plugin = null
 
 
 func _enter_tree() -> void:
@@ -31,6 +33,8 @@ func _enter_tree() -> void:
 	add_tool_menu_item(MENU_LIST, _on_list_requested)
 	add_tool_menu_item(MENU_VALIDATE, _on_validate_requested)
 	_ensure_dialogs()
+	_export_plugin = ExportPlugin.new()
+	add_export_plugin(_export_plugin)
 	TilBuciLog.info("plugin", "TilBuci addon enabled.", {"version": _plugin_version()})
 
 
@@ -38,6 +42,9 @@ func _exit_tree() -> void:
 	remove_tool_menu_item(MENU_IMPORT)
 	remove_tool_menu_item(MENU_LIST)
 	remove_tool_menu_item(MENU_VALIDATE)
+	if _export_plugin != null:
+		remove_export_plugin(_export_plugin)
+		_export_plugin = null
 	for node in [_dialog, _report, _confirm]:
 		if node != null and is_instance_valid(node):
 			node.queue_free()
@@ -94,8 +101,10 @@ func _on_import_requested() -> void:
 
 
 func _on_zip_selected(path: String) -> void:
-	var result := ImportFlow.run(path, ImportFlow.resolve_profile(), false, false)
+	# The menu is the explicit reimport path: it replaces an existing import.
+	var result := ImportFlow.run(path, ImportFlow.resolve_profile(), false, false, true)
 	if bool(result.get("ok", false)):
+		_refresh_filesystem()
 		_show_report(result, "Movie imported")
 		return
 	var status := String(result.get("status", ""))
@@ -113,6 +122,7 @@ func _on_zip_selected(path: String) -> void:
 		return
 	if not String(result.get("movie_dir", "")).is_empty():
 		ImportFlow.remove(result)
+	_refresh_filesystem()
 	_show_report(result, "Import refused by the profile")
 
 
@@ -153,6 +163,7 @@ func _on_warning_accepted() -> void:
 		return
 	var result := _pending
 	_pending = {}
+	_refresh_filesystem()
 	_show_report(result, "Imported with warnings")
 
 
@@ -161,10 +172,21 @@ func _on_warning_rejected() -> void:
 		return
 	ImportFlow.remove(_pending)
 	_pending = {}
+	_refresh_filesystem()
 	print("TilBuci: import cancelled; the movie was removed from the repository.")
 
 
 ## --- helpers ----------------------------------------------------------------
+
+## Imported movies are project files; refresh the editor filesystem so their
+## media are imported and listed without reopening the project.
+func _refresh_filesystem() -> void:
+	if not Engine.is_editor_hint():
+		return
+	var filesystem := EditorInterface.get_resource_filesystem()
+	if filesystem != null:
+		filesystem.scan()
+
 
 func _show_report(result: Dictionary, title: String) -> void:
 	_ensure_dialogs()

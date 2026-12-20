@@ -186,6 +186,7 @@ static func _build_text(asset: TilBuciAsset, layout: TilBuciLayout, rich: bool,
 		rich_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		rich_text.text = content
 		rich_text.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		hide_scrollbar(rich_text)
 		apply_text_style(rich_text, layout, movie)
 		return rich_text
 	var label := Label.new()
@@ -195,6 +196,25 @@ static func _build_text(asset: TilBuciAsset, layout: TilBuciLayout, rich: bool,
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	apply_text_style(label, layout, movie)
 	return label
+
+
+## RichTextLabel shows its vertical scrollbar whenever the paragraph overflows.
+## TilBuci texts are clipped to the instance box (the Haxe text field has no
+## visible scrollbar), so the internal scrollbar theme pieces are replaced by
+## empty styleboxes. This collapses its width to zero while scroll_to_line()
+## and the instance.scroll* actions keep working.
+static func hide_scrollbar(rich: RichTextLabel) -> void:
+	if rich == null:
+		return
+	var bar: VScrollBar = rich.get_v_scroll_bar()
+	if bar == null:
+		return
+	var empty := StyleBoxEmpty.new()
+	for item in ["scroll", "scroll_focus", "grabber", "grabber_highlight",
+			"grabber_pressed"]:
+		bar.add_theme_stylebox_override(item, empty)
+	bar.custom_minimum_size = Vector2.ZERO
+	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 
 ## Looks up the layout "textFont" family: movie fonts first, then the four

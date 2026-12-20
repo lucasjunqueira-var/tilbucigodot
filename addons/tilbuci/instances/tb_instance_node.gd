@@ -12,6 +12,10 @@ extends Control
 
 signal activated(instance_name: String, local_position: Vector2)
 signal hover_changed(instance_name: String, hovered: bool)
+## Emitted when the movie highlight glow turns on/off for this instance.
+signal highlight_changed(instance_name: String, active: bool)
+## Emitted when the alt text popup should appear/disappear for this instance.
+signal alt_text_popup_changed(instance_name: String, visible: bool)
 ## Emitted when the visual order (z_index) changes, so the surface can mirror it
 ## in the tree order (Godot picks mouse controls by tree order, not z_index).
 signal order_changed()
@@ -22,6 +26,8 @@ signal asset_action_requested(action_text: String)
 ## Asset types whose time is counted by the player (video/audio count on their
 ## own clocks), mirroring TilBuciImage._useTimer.
 const TIMED_ASSET_TYPES := ["picture", "text", "paragraph", "html", "spritemap", "shape"]
+
+const HighlightOverlay := preload("res://addons/tilbuci/runtime/tb_highlight.gd")
 
 var definition: TilBuciInstanceDef
 var asset: TilBuciAsset
@@ -45,6 +51,13 @@ var _exiting: bool = false
 var _warned_blend: bool = false
 ## Current line used by instance.scroll* on paragraph payloads.
 var _scroll_line: int = 0
+## Hover sources used by the movie highlight glow (mouse and target can overlap).
+var _mouse_hovered: bool = false
+var _target_hovered: bool = false
+var _highlighted: bool = false
+var _highlight_overlay: Control
+## Alt text popup currently owned by the surface (mouse or target hover).
+var _alt_text_shown: bool = false
 
 var _tween: Tween
 ## Collection playback (asset.time + asset.action), like TilBuciImage:
@@ -73,6 +86,20 @@ var _transition_old: Control
 func _ready() -> void:
 	if _play_on_load:
 		_start_asset_playback()
+	refresh_highlight()
+	refresh_alt_text_popup()
+
+
+func _exit_tree() -> void:
+	_free_highlight_overlay()
+
+
+func _notification(what: int) -> void:
+	# Visibility notifications also arrive while the parent is still adding the
+	# node; creating the highlight overlay then would fail (parent busy).
+	if what == NOTIFICATION_VISIBILITY_CHANGED and is_node_ready():
+		refresh_highlight()
+		refresh_alt_text_popup()
 
 
 func setup(setup_definition: TilBuciInstanceDef, setup_asset: TilBuciAsset,
@@ -185,6 +212,10 @@ func animate_exit(exit_movie: TilBuciMovie, logical: Vector2, duration: float) -
 	if _exiting:
 		return
 	_exiting = true
+	_mouse_hovered = false
+	_target_hovered = false
+	refresh_highlight()
+	refresh_alt_text_popup()
 	# The instance is leaving the scene: it must not swallow mouse clicks nor
 	# keep running its collection timer/transition.
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -884,10 +915,13 @@ func set_unfocused(unfocused: bool) -> void:
 	modulate = Color(level, level, level, modulate.a)
 
 
-## Alt text is exposed as tooltip and used by the accessibility actions.
+## Alt text is shown in the surface popup (mouse or target hover) and used by
+## the accessibility actions. The native tooltip stays disabled to avoid a
+## second, unstyled popup.
 func set_alt_text(value: String) -> void:
 	alt_text = value
-	tooltip_text = value
+	tooltip_text = ""
+	refresh_alt_text_popup()
 
 
 ## Seeks the current media (video/audio) to the given position in seconds,
@@ -1218,11 +1252,150 @@ func _gui_input(event: InputEvent) -> void:
 			accept_event()
 
 
+## --- movie highlight glow ---------------------------------------------------
+
+## Mouse hover over this instance (Control mouse signals and click-through
+## hover checks in the surface).
+func set_mouse_hovered(value: bool) -> void:
+	_mouse_hovered = value
+	refresh_highlight()
+	refresh_alt_text_popup()
+
+
+## Target hover over this instance (TilBuciSurface target checks). Highlight
+## requires a click action on the instance.
+func set_target_hovered(value: bool) -> void:
+	_target_hovered = value
+	refresh_highlight()
+	refresh_alt_text_popup()
+
+
+## True when the mouse or the target is over this instance (alt text popup).
+func is_alt_text_hovered() -> bool:
+	return _alt_text_eligible()
+
+
+func is_target_hovered() -> bool:
+	return _target_hovered
+
+
+## Recomputes whether the alt text popup should be shown for this instance.
+func refresh_alt_text_popup() -> void:
+	var active := _alt_text_eligible()
+	if active == _alt_text_shown:
+		return
+	_alt_text_shown = active
+	alt_text_popup_changed.emit(definition.name if definition != null else "", active)
+
+
+func _alt_text_eligible() -> bool:
+	if _exiting or not is_visible_in_tree():
+		return false
+	if alt_text.strip_edges().is_empty():
+		return false
+	return _mouse_hovered or _target_hovered
+
+
+## Recomputes whether the glow should be visible and creates/frees its overlay.
+func refresh_highlight() -> void:
+	var active := _highlight_eligible()
+	if active == _highlighted:
+		if active:
+			_sync_highlight_overlay()
+		return
+	_highlighted = active
+	if active:
+		_ensure_highlight_overlay()
+		_sync_highlight_overlay()
+	else:
+		_free_highlight_overlay()
+	highlight_changed.emit(definition.name if definition != null else "", active)
+
+
+func is_highlighted() -> bool:
+	return _highlighted
+
+
+## Overlay node currently drawing the glow (null when not highlighted).
+func highlight_overlay() -> Control:
+	if _highlight_overlay != null and is_instance_valid(_highlight_overlay):
+		return _highlight_overlay
+	return null
+
+
+func _highlight_eligible() -> bool:
+	if not (_mouse_hovered or _target_hovered):
+		return false
+	if _exiting or not is_visible_in_tree():
+		return false
+	if movie == null or not movie.has_highlight():
+		return false
+	return definition != null and not TilBuciActionList.is_empty(definition.action)
+
+
+func _ensure_highlight_overlay() -> void:
+	if _highlight_overlay != null and is_instance_valid(_highlight_overlay):
+		return
+	var parent := get_parent()
+	if parent == null:
+		return
+	_highlight_overlay = HighlightOverlay.new()
+	_highlight_overlay.name = "Highlight_" + name
+	_highlight_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if movie != null:
+		_highlight_overlay.color = movie.highlight_color
+	_highlight_overlay.sync_with(self)
+	# The sibling cannot be added while the parent is still setting up this
+	# instance (hover may change during _ready); attach it at the end of the frame.
+	call_deferred("_attach_highlight_overlay", _highlight_overlay, parent)
+
+
+func _attach_highlight_overlay(overlay, parent) -> void:
+	# Untyped on purpose: the deferred call may arrive after the overlay or the
+	# parent was freed, and typed parameters would fail before this check.
+	if overlay == null or not is_instance_valid(overlay):
+		return
+	if _highlight_overlay != overlay or overlay.is_queued_for_deletion():
+		return
+	if not is_instance_valid(parent) or parent != get_parent():
+		return
+	if overlay.get_parent() == null:
+		parent.add_child(overlay)
+		overlay.sync_with(self)
+
+
+func _sync_highlight_overlay() -> void:
+	if _highlight_overlay == null or not is_instance_valid(_highlight_overlay):
+		return
+	if movie != null:
+		_highlight_overlay.color = movie.highlight_color
+	_highlight_overlay.sync_with(self)
+
+
+func _free_highlight_overlay() -> void:
+	var overlay = _highlight_overlay
+	_highlight_overlay = null
+	if overlay == null or not is_instance_valid(overlay):
+		return
+	# Never remove a parented sibling synchronously: _exit_tree runs while the
+	# parent may be busy tearing down its children.
+	if overlay.get_parent() == null:
+		overlay.free()
+	else:
+		overlay.queue_free()
+
+
 func _on_mouse_entered() -> void:
+	_mouse_hovered = true
+	refresh_highlight()
+	refresh_alt_text_popup()
 	hover_changed.emit(definition.name, true)
 
 
 func _on_mouse_exited() -> void:
+	_mouse_hovered = false
+	refresh_highlight()
+	refresh_alt_text_popup()
 	hover_changed.emit(definition.name, false)
 
 

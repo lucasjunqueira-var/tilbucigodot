@@ -11,11 +11,25 @@ extends RefCounted
 ## belong to TilBuciMediaValidator and action checks to TilBuciMovieValidator.
 
 const MANIFEST_FILE := "tilbuci_import.json"
-const DEFAULT_ROOT := "user://tilbuci/movies"
+## Imported movies are project assets: they live inside res:// by default.
+const DEFAULT_ROOT := "res://tilbuci/movies"
+const ROOT_SETTING := "tilbuci/movies_dir"
 const MAX_SCAN_DIRS := 4096
 
-## Result keys: ok, error, movie_dir, movie_id, files, digest, manifest.
-static func import_zip(zip_path: String, root: String = DEFAULT_ROOT) -> Dictionary:
+
+## Root folder for imported movies (ProjectSettings "tilbuci/movies_dir").
+static func default_root() -> String:
+	var configured = ProjectSettings.get_setting(ROOT_SETTING, DEFAULT_ROOT)
+	if configured is String and not String(configured).strip_edges().is_empty():
+		return String(configured).strip_edges()
+	return DEFAULT_ROOT
+
+
+## Result keys: ok, error, movie_dir, movie_id, files, digest, manifest, reused.
+## The project folder is named after the movie id (digest when the id is missing
+## or unsafe). When reimport is false and the movie is already imported, the
+## existing files are reused instead of being written again.
+static func import_zip(zip_path: String, root: String = "", reimport: bool = false) -> Dictionary:
 	var result: Dictionary = {
 		"ok": false,
 		"error": "",
@@ -24,6 +38,7 @@ static func import_zip(zip_path: String, root: String = DEFAULT_ROOT) -> Diction
 		"files": 0,
 		"digest": "",
 		"manifest": {},
+		"reused": false,
 	}
 	if not FileAccess.file_exists(zip_path):
 		result["error"] = "zip_not_found"
@@ -41,8 +56,31 @@ static func import_zip(zip_path: String, root: String = DEFAULT_ROOT) -> Diction
 		result["error"] = "zip_empty"
 		return result
 
+	var target_root := root if not root.is_empty() else default_root()
 	var digest := sha256_of_file(zip_path)
-	var destination_root := root.path_join(digest.substr(0, 16))
+	var zip_movie_id := _zip_movie_id(zip, entries)
+	var destination_root := target_root.path_join(_folder_name(zip_movie_id, digest))
+	if not reimport:
+		var existing := _existing_manifest(destination_root, zip_movie_id)
+		if not existing.is_empty():
+			zip.close()
+			result["ok"] = true
+			result["movie_dir"] = String(existing.get("movie_dir", ""))
+			result["movie_id"] = String(existing.get("movie_id", ""))
+			result["digest"] = digest
+			result["manifest"] = existing
+			result["reused"] = true
+			TilBuciLog.info("importer", "Movie already imported", {
+				"movie_id": result["movie_id"],
+				"movie_dir": result["movie_dir"],
+			})
+			return result
+	if not _root_writable(target_root):
+		zip.close()
+		result["error"] = "root_read_only"
+		return result
+	if DirAccess.dir_exists_absolute(destination_root):
+		remove_recursive(destination_root)
 	var written := 0
 
 	for entry in entries:
@@ -100,16 +138,17 @@ static func import_zip(zip_path: String, root: String = DEFAULT_ROOT) -> Diction
 
 
 ## Lists the manifests of every movie already imported under root.
-static func list_imported(root: String = DEFAULT_ROOT) -> Array[Dictionary]:
+static func list_imported(root: String = "") -> Array[Dictionary]:
+	var target_root := root if not root.is_empty() else default_root()
 	var movies: Array[Dictionary] = []
-	var dir := DirAccess.open(root)
+	var dir := DirAccess.open(target_root)
 	if dir == null:
 		return movies
 	dir.list_dir_begin()
 	var name := dir.get_next()
 	while name != "":
 		if dir.current_is_dir() and not name.begins_with("."):
-			var manifest_path := root.path_join(name).path_join(MANIFEST_FILE)
+			var manifest_path := target_root.path_join(name).path_join(MANIFEST_FILE)
 			if FileAccess.file_exists(manifest_path):
 				var parsed = JSON.parse_string(FileAccess.get_file_as_string(manifest_path))
 				if parsed is Dictionary:
@@ -120,14 +159,15 @@ static func list_imported(root: String = DEFAULT_ROOT) -> Array[Dictionary]:
 
 
 ## Removes an imported movie folder (identified by its manifest movie_dir).
-static func remove_imported(movie_dir: String, root: String = DEFAULT_ROOT) -> bool:
-	if movie_dir.is_empty() or not movie_dir.begins_with(root):
+static func remove_imported(movie_dir: String, root: String = "") -> bool:
+	var target_root := root if not root.is_empty() else default_root()
+	if movie_dir.is_empty() or not movie_dir.begins_with(target_root):
 		TilBuciLog.error("importer",
 				"Refusing to remove a folder outside the repository",
 				{"movie_dir": movie_dir})
 		return false
 	var stored := movie_dir
-	while stored.length() > root.length() and stored != root:
+	while stored.length() > target_root.length() and stored != target_root:
 		var parent := stored.get_base_dir()
 		remove_recursive(stored)
 		if parent.path_join(MANIFEST_FILE) != "" and FileAccess.file_exists(
@@ -137,6 +177,66 @@ static func remove_imported(movie_dir: String, root: String = DEFAULT_ROOT) -> b
 				remove_recursive(parent)
 				return true
 		stored = parent
+	return true
+
+
+## Returns the manifest of a finished import for the given movie id, or {} when
+## the movie is missing or incomplete.
+static func _existing_manifest(destination_root: String, movie_id: String) -> Dictionary:
+	if movie_id.is_empty():
+		return {}
+	var manifest_path := destination_root.path_join(MANIFEST_FILE)
+	if not FileAccess.file_exists(manifest_path):
+		return {}
+	var parsed = JSON.parse_string(FileAccess.get_file_as_string(manifest_path))
+	if not (parsed is Dictionary):
+		return {}
+	var manifest: Dictionary = parsed
+	if String(manifest.get("movie_id", "")) != movie_id:
+		return {}
+	var movie_dir := String(manifest.get("movie_dir", ""))
+	if movie_dir.is_empty():
+		return {}
+	if not FileAccess.file_exists(movie_dir.path_join("movie.json")):
+		return {}
+	return manifest
+
+
+## Folder name for an imported movie: the movie id when it is a safe single
+## path component, otherwise the ZIP digest prefix.
+static func _folder_name(movie_id: String, digest: String) -> String:
+	var safe := safe_relative_path(movie_id)
+	if safe.is_empty() or safe.contains("/") or safe.begins_with("."):
+		return digest.substr(0, 16)
+	return safe
+
+
+## Reads the movie id from the shallowest movie.json entry inside the ZIP.
+static func _zip_movie_id(zip: ZIPReader, entries: PackedStringArray) -> String:
+	var best_entry := ""
+	var best_depth := MAX_SCAN_DIRS
+	for entry in entries:
+		if entry.ends_with("/"):
+			continue
+		var relative := safe_relative_path(entry)
+		if relative != "movie.json" and not relative.ends_with("/movie.json"):
+			continue
+		var depth := relative.count("/")
+		if depth < best_depth:
+			best_depth = depth
+			best_entry = entry
+	if best_entry.is_empty():
+		return ""
+	var parsed = JSON.parse_string(zip.read_file(best_entry).get_string_from_utf8())
+	if parsed is Dictionary:
+		return String(parsed.get("id", ""))
+	return ""
+
+
+## Exported games cannot write inside res:// (the PCK is read-only).
+static func _root_writable(root: String) -> bool:
+	if root.begins_with("res://") and OS.has_feature("template"):
+		return false
 	return true
 
 

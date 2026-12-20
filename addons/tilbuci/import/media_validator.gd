@@ -42,8 +42,7 @@ static func validate(movie_dir: String, options: Dictionary = {}) -> Dictionary:
 		"issues": [],
 		"counts": {"error": 0, "warning": 0, "info": 0},
 	}
-	if movie_dir.is_empty() or not DirAccess.dir_exists_absolute(
-			ProjectSettings.globalize_path(movie_dir)):
+	if movie_dir.is_empty() or not DirAccess.dir_exists_absolute(movie_dir):
 		_add(report, ERROR, "folder", movie_dir, "movie_folder_missing", "Movie folder not found")
 		return report
 	if not FileAccess.file_exists(movie_dir.path_join("movie.json")):
@@ -51,7 +50,7 @@ static func validate(movie_dir: String, options: Dictionary = {}) -> Dictionary:
 		return report
 
 	var media_dir := movie_dir.path_join("media")
-	if DirAccess.dir_exists_absolute(ProjectSettings.globalize_path(media_dir)):
+	if DirAccess.dir_exists_absolute(media_dir):
 		_scan_media(media_dir, media_dir, report, options)
 	else:
 		_add(report, INFO, "media", media_dir, "media_folder_absent", "Movie has no media folder")

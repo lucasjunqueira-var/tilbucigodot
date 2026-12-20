@@ -4,11 +4,13 @@
 
 class_name TilBuciMediaLoader
 extends RefCounted
-## Loads movie media from the extracted movie folder at runtime.
+## Loads movie media from the imported movie folder at runtime.
 ##
-## Media lives outside res:// (in user://), so assets are built directly from
-## files instead of the resource pipeline. Only formats accepted by the media
-## policy are handled; anything else returns null and is logged.
+## Imported movies live inside the project (res://) by default: pictures, audio
+## and fonts use the Godot resource pipeline when available (so exports work);
+## raw files (video, or a user:// custom root) are decoded directly. Only formats
+## accepted by the media policy are handled; anything else returns null and is
+## logged.
 
 ## Ogg page capture pattern ("OggS") and the Theora identification packet
 ## marker (0x80 "theora"). They are compared as bytes: the page header has
@@ -44,6 +46,21 @@ static var _font_bytes: int = 0
 static var _budget_configured: bool = false
 
 
+## True when a movie file exists as a raw file or as an imported res:// resource.
+static func path_exists(path: String) -> bool:
+	if path.is_empty():
+		return false
+	return FileAccess.file_exists(path) or ResourceLoader.exists(path)
+
+
+## Loads a res:// asset through Godot's resource pipeline (imported pictures,
+## audio and fonts, including exported games). Other paths return null.
+static func _load_resource(path: String) -> Resource:
+	if path.begins_with("res://") and ResourceLoader.exists(path):
+		return ResourceLoader.load(path)
+	return null
+
+
 static func load_texture(path: String) -> Texture2D:
 	configure_budget()
 	if path.is_empty():
@@ -53,6 +70,10 @@ static func load_texture(path: String) -> Texture2D:
 		_touch_texture(path)
 		return _textures[path]
 	_bump("texture_misses")
+	var resource := _load_resource(path)
+	if resource is Texture2D:
+		_store_texture(path, resource as Texture2D)
+		return resource
 	if not FileAccess.file_exists(path):
 		TilBuciLog.error("media", "Image not found", {"path": path})
 		return null
@@ -61,11 +82,15 @@ static func load_texture(path: String) -> Texture2D:
 		TilBuciLog.error("media", "Failed to read image", {"path": path})
 		return null
 	var texture := ImageTexture.create_from_image(image)
+	_store_texture(path, texture)
+	return texture
+
+
+static func _store_texture(path: String, texture: Texture2D) -> void:
 	_textures[path] = texture
-	_texture_bytes[path] = image.get_width() * image.get_height() * 4
+	_texture_bytes[path] = texture.get_width() * texture.get_height() * 4
 	_touch_texture(path)
 	trim_texture_cache(path)
-	return texture
 
 
 ## Resolves a picture file under media/picture, applying the movie's
@@ -98,6 +123,11 @@ static func load_audio(path: String) -> AudioStream:
 		_bump("audio_hits")
 		return _audio[path]
 	_bump("audio_misses")
+	var resource := _load_resource(path)
+	if resource is AudioStream:
+		_audio[path] = resource
+		_audio_bytes += _file_size(path)
+		return resource
 	if not FileAccess.file_exists(path):
 		TilBuciLog.error("media", "Audio not found", {"path": path})
 		return null
@@ -132,6 +162,11 @@ static func load_font(path: String) -> Font:
 		_bump("font_hits")
 		return _fonts[path]
 	_bump("font_misses")
+	var resource := _load_resource(path)
+	if resource is Font:
+		_fonts[path] = resource
+		_font_bytes += _file_size(path)
+		return resource
 	if not FileAccess.file_exists(path):
 		TilBuciLog.warning("media", "Font not found", {"path": path})
 		return null
@@ -209,14 +244,14 @@ static func resolve_video_path(path: String) -> String:
 	if path.get_extension().to_lower() == "ogv":
 		return path
 	var companion := path.get_basename() + ".ogv"
-	if companion != path and FileAccess.file_exists(companion):
+	if companion != path and path_exists(companion):
 		return companion
 	return path
 
 
 static func load_video(path: String) -> VideoStream:
 	var resolved := resolve_video_path(path)
-	if not FileAccess.file_exists(resolved):
+	if not path_exists(resolved):
 		TilBuciLog.error("media", "Video not found", {"path": resolved})
 		return null
 	if not is_supported_video(resolved):
@@ -226,6 +261,9 @@ static func load_video(path: String) -> VideoStream:
 		TilBuciLog.info("media", "Ogg Theora companion used", {
 			"requested": path, "resolved": resolved,
 		})
+	var resource := _load_resource(resolved)
+	if resource is VideoStream:
+		return resource
 	var stream := VideoStreamTheora.new()
 	stream.file = resolved
 	return stream
