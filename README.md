@@ -6,6 +6,8 @@ This addon allows for the import of movies created in TilBuci ([tilbuci.com.br](
 
 Check the **docs** folder for examples on how to convert your TilBuci movie into a Godot project ([dialogue.md](docs/dialogue.md)), as well as how to use a TilBuci movie to add an interface to an existing game project ([isometric.md](docs/isometric.md)).
 
+<img width="2394" height="736" alt="tilbucigodot" src="https://github.com/user-attachments/assets/cd35ee19-8f72-49ad-aa49-badc5c06e325" />
+
 ## Installation
 
 ### From the Asset Library (hopefully soon)
